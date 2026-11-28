@@ -16,7 +16,7 @@ import { art } from '../lib/art'
   </div></section>
   <section class="sec" style="padding-top:0"><div class="in">
     <div class="prose"><h2>The prompt</h2><p>This is what “copy prompt” puts on your clipboard. It works with any agent that can run commands on your machine.</p>
-      <div class="hb-agent__prompt"><q class="prompt-full">{prompt}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy={prompt}><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
+      <div class="hb-agent__prompt"><q class="prompt-full">{prompt}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy-text={prompt}><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
     </div>
     <h2 class="h2" style="margin:56px 0 20px">Each agent's own way</h2>
     <div class="agent-list">

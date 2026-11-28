@@ -13,3 +13,4 @@ Each line records one choice hermitbox.dev made and why.
 - Agent configs point at `~/.local/bin/hermitbox` (Cursor through its `${userHome}` variable), the ordinary-user preset's path, because agents started from a desktop may not have it on `PATH`; no key ever goes in a config, since `hermitbox mcp` reads the saved credentials.
 - `llms.txt` (after llmstxt.org) and `llms-full.txt` are generated from the same data as the pages.
 - The download page reads `https://dl.hbx.sh/desktop/downloads.json` at request time (cached 5 minutes) and links only files that manifest lists on `dl.hbx.sh` with a SHA-512, an ML-DSA-65 statement and its signature; with no manifest it says no build is published.
+- Copy buttons use the site's own handler (`src/scripts/copy.js`), not the design system's `bindCopy`, which shows "copied" even when the clipboard refuses: ours says so only after the write succeeds, and otherwise shows the full text selected to copy by hand.

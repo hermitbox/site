@@ -15,7 +15,7 @@ const inline = (text: string) =>
     <li>
       <p set:html={inline(step.text)} />
       {step.command && (
-        <div class="hb-agent__cmd"><code>{step.command}</code><button class="hb-agent__copy" type="button" data-copy={step.command}><Fragment set:html={art.copy} /><span>copy</span></button></div>
+        <div class="hb-agent__cmd"><code>{step.command}</code><button class="hb-agent__copy" type="button" data-copy-text={step.command}><Fragment set:html={art.copy} /><span>copy</span></button></div>
       )}
       {step.link && <a class="hb-btn hb-btn--primary" href={step.link.href}>{step.link.label}</a>}
     </li>
