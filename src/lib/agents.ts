@@ -22,7 +22,8 @@ export const prompt = [
 ].join('\n')
 
 export type Step = { text: string; command?: string; link?: { label: string; href: string } }
-/** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only. */
+/** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only.
+ * `id` is also the agent's anchor on /agents/ and on the docs' agents page. */
 export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string; button?: boolean }
 
 const server = (command: string) => ({ command, args: ['mcp'] })
@@ -59,7 +60,7 @@ export const agents: Agent[] = [
     ],
   },
   {
-    id: 'vscode',
+    id: 'vs-code',
     name: 'VS Code',
     lead: 'VS Code adds it to your user profile with one command.',
     steps: [
