@@ -21,8 +21,10 @@ export const prompt = [
   'Prove it works: create a sandbox, run `echo hello` in it, show me the output, then delete it.',
 ].join('\n')
 
-export type Step = { text: string; command?: string; link?: { label: string; href: string } }
-/** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only. */
+/** `lang` is the command's fence in llms-full.txt: a shell command unless it says otherwise. */
+export type Step = { text: string; command?: string; lang?: 'sh' | 'json'; link?: { label: string; href: string } }
+/** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only.
+ * `id` is also the agent's anchor on /agents/ and on the docs' agents page. */
 export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string; button?: boolean }
 
 const server = (command: string) => ({ command, args: ['mcp'] })
@@ -55,11 +57,11 @@ export const agents: Agent[] = [
     steps: [
       { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
       { text: 'Open the link and confirm in Cursor.', link: { label: 'Add to Cursor', href: cursorLink } },
-      { text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:', command: cursorConfig },
+      { text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:', command: cursorConfig, lang: 'json' },
     ],
   },
   {
-    id: 'vscode',
+    id: 'vs-code',
     name: 'VS Code',
     lead: 'VS Code adds it to your user profile with one command.',
     steps: [
@@ -68,7 +70,7 @@ export const agents: Agent[] = [
         text: 'Add the MCP server:',
         command: `code --add-mcp "{\\"name\\":\\"hermitbox\\",\\"type\\":\\"stdio\\",\\"command\\":\\"$HOME/.local/bin/hermitbox\\",\\"args\\":[\\"mcp\\"]}"`,
       },
-      { text: 'Copilot agent mode lists the hermitbox tools after a reload.' },
+      { text: 'Copilot agent mode lists the Hermitbox tools after a reload.' },
     ],
     note: 'VS Code documents no install link yet, so this one is a command.',
   },
@@ -97,7 +99,7 @@ export function agentMarkdown(agent: Agent) {
   const lines = [`### ${agent.name}`, '', agent.lead, '']
   agent.steps.forEach((step, i) => {
     lines.push(`${i + 1}. ${step.text}${step.link ? ` [${step.link.label}](${step.link.href})` : ''}`)
-    if (step.command) lines.push('', '   ```sh', `   ${step.command}`, '   ```')
+    if (step.command) lines.push('', `   \`\`\`${step.lang ?? 'sh'}`, `   ${step.command}`, '   ```')
   })
   if (agent.note) lines.push('', agent.note)
   return lines.join('\n')

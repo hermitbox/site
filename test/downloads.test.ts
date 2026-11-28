@@ -2,7 +2,8 @@
 /** The manifest from dl.hbx.sh: what the page accepts, and how the Worker fills the built page. */
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { files, parseManifest } from '../src/lib/downloads'
+import { desktopKeyRawUrl, desktopKeyUrl, files, parseManifest, verifyCommands } from '../src/lib/downloads'
+import { llmsFull } from '../src/lib/llms'
 import { fillDownloads, readManifest } from '../worker/download'
 
 const sha = 'a'.repeat(128)
@@ -82,5 +83,17 @@ describe('fillDownloads', () => {
     expect(html).toContain(sha)
     expect(html).toContain('>0.1.0<')
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(2)
+  })
+})
+
+describe('the desktop release key', () => {
+  test('the download page and llms-full.txt point at the desktop key, never the daemon key', () => {
+    const page = readFileSync('dist/download/index.html', 'utf8')
+    for (const text of [page, llmsFull()]) {
+      expect(text).toContain(desktopKeyUrl)
+      expect(text).toContain(desktopKeyRawUrl)
+      expect(text).not.toContain('release-keys.pem')
+    }
+    expect(verifyCommands).toContain('-inkey desktop-release.pem')
   })
 })

@@ -52,7 +52,7 @@ body { background: var(--bg); }
 .panel-bar b { font-weight: 400; color: var(--ink); }
 .mini { height: 200px; border-bottom: 1px solid var(--border); }
 .cmd { font: 12px/18px var(--font-mono); color: var(--term-muted); padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--term-bg); overflow-x: auto; white-space: nowrap; }
-.cmd .p { color: var(--term-prompt); }
+.cmd .p { color: var(--term-prompt); user-select: none; }
 .cmd b { font-weight: 400; color: var(--term-ok); }
 .txt { padding: 20px 20px 24px; }
 .txt h3 { font: 400 26px/30px var(--font-heading); margin: 0 0 8px; }
@@ -131,7 +131,7 @@ body { background: var(--bg); }
 .foot .g { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
 .foot pre { font: 13px/16px var(--font-mono); margin: 0 0 16px; color: var(--term-box); }
 .foot pre .cr { color: var(--term-prompt); } .foot pre .cl { color: var(--term-claw); }
-.foot h4 { font: 12px/16px var(--font-mono); color: var(--ink-subtle); margin: 0 0 12px; font-weight: 400; }
+.foot .foot-h { font: 12px/16px var(--font-mono); color: var(--ink-subtle); margin: 0 0 12px; font-weight: 400; }
 .mk .foot a { display: block; color: var(--ink-muted); text-decoration: none; font-size: 14px; line-height: 28px; }
 .mk .foot a:hover { color: var(--ink); }
 .foot .hb-logo { color: var(--ink); }
@@ -146,13 +146,14 @@ body { background: var(--bg); }
 .prose h2 { font: 400 28px/34px var(--font-heading); margin: 48px 0 12px; }
 .prose p, .prose li { font-size: 16px; line-height: 26px; color: var(--ink-muted); }
 .prose strong { color: var(--ink); }
+.prose h3 { font: 650 16px/24px var(--font-sans); color: var(--ink); margin: 20px 0 4px; }
 .prose pre { margin: 0 0 16px; padding: 14px 16px; background: var(--code-bg); color: var(--term-ink); border: 1px solid var(--border-strong); font: 13px/20px var(--font-mono); overflow-x: auto; }
 
 /* downloads */
 .platforms { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); background: var(--bg); }
 .platform + .platform { border-left: 1px solid var(--border); }
 .platform .txt { display: grid; gap: 12px; align-content: start; }
-.platform .txt h3 { margin: 0; }
+.platform .txt h2 { font: 400 26px/30px var(--font-heading); margin: 0; }
 .platform ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .platform li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font: 12px/16px var(--font-mono); color: var(--ink-subtle); }
 .platform li a { color: var(--ink); }
@@ -165,11 +166,12 @@ body { background: var(--bg); }
 .agent-list { display: grid; gap: 0; border: 1px solid var(--border); max-width: 880px; }
 .agent-list section { padding: 28px; scroll-margin-top: 24px; }
 .agent-list section + section { border-top: 1px solid var(--border); }
-.agent-list h2 { font: 400 28px/34px var(--font-heading); margin: 0 0 6px; }
+.agent-list h3 { font: 400 28px/34px var(--font-heading); margin: 0 0 6px; }
 .steps-lead { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 24px; }
 .agent-steps { margin: 0; padding-left: 20px; display: grid; gap: 12px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
 .agent-steps p { margin: 0 0 8px; }
 .agent-steps .hb-agent__cmd code { font-size: 13px; }
+.hb-agent__cmd .p { user-select: none; }
 .steps-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
 .prompt-full { white-space: pre-wrap; quotes: none; }
 

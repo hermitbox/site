@@ -24,7 +24,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="beach" data-hb-scene data-time="deep" data-crabs="5" data-interactive data-labels data-hint data-px="3" data-sky="0.3" data-shore="0.52" data-sun="0.82" data-clouds="5" data-fade-bottom="#0A1150" data-fade-rows="30"></div>
     <div class="in"><div class="copy">
       <span class="eb">sandboxes on hosts you own</span>
-      <h1>A box for every <b>agent.</b></h1>
+      <h1>A box for every <b>agent</b></h1>
       <p class="lead">Hermitbox runs sandboxes for your agents on Linux machines you own: a laptop, a server, or a fleet.</p>
       <AgentPanel variant="hero" />
       <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Desktop app (soon)</a></div>
@@ -35,11 +35,11 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Isolated to <b>the tier you ask for.</b></h2></div><p>Choose how strongly each box is isolated. The same API works on every tier.</p></div>
+      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Isolated by <b>tier</b></h2></div><p>Choose how strongly each box is isolated. The same API works on every tier.</p></div>
       <div class="three">
         <div><div class="panel-bar"><span><b>isolation</b> · five tiers</span><span>vm</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="2" data-px="3" data-sky="0" data-shore="0.24" data-clouds="0"></div>
           <div class="cmd"><span class="p">$ </span>hermitbox run --isolation vm --image alpine:3.22 -- uname -r</div>
-          <div class="txt"><h3>Walls you choose</h3><p>From a plain process to a microVM with its own kernel. Ask for a tier and you get it, or a refusal that says what the host is missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
+          <div class="txt"><h3>Isolation tiers</h3><p>From a plain process to a microVM with its own kernel. Ask for a tier and you get it, or a refusal that says what the host is missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
         <div><div class="panel-bar"><span><b>idle</b></span><span>sleeping</span></div><div class="mini" data-hb-scene data-time="night" data-crabs="2" data-asleep data-nowander data-px="3" data-sky="0.36" data-shore="0.52" data-clouds="1"></div>
           <div class="cmd">await box.sleep()</div>
           <div class="txt"><h3>Sleeps when idle</h3><p>A quiet box goes to sleep with its state kept, and wakes on the next connection or API call.</p></div></div>
@@ -53,7 +53,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="dusk">
     <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" id="tide"></div>
     <div class="in life">
-      <div><span class="eb">the lifecycle</span><h2>Six verbs. <b>One crab.</b></h2><p>Click a verb to see the state change. Each one is an SDK method.</p>
+      <div><span class="eb">the lifecycle</span><h2>Six lifecycle <b>verbs</b></h2><p>Click a verb to see the state change. Each one is an SDK method.</p>
         <ul><li><code>start()</code>Start compute.</li><li><code>stop()</code>Stop compute and keep the data.</li><li><code>sleep()</code>Suspend, keeping the data.</li><li><code>wake()</code>Resume where it slept.</li><li><code>rest()</code>Archive the data and release compute.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
       <div class="demo"><div class="panel-bar"><span><b>box</b> · an illustration</span><span class="hb-status" data-state="running" id="st"><i class="hb-pip"></i><span id="stw">running</span></span></div>
         <div class="ctl" role="group" aria-label="Lifecycle">{verbs.map((verb) => <button type="button" data-v={verb} aria-pressed="false"><Fragment set:html={art[`verb-${verb}`]} />{verb}</button>)}</div>
@@ -64,11 +64,11 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="sec">
     <div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in codegrid">
-      <div><span class="eb">the sdk</span><h2>Your first <b>box.</b></h2>
+      <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
         <div class="steps">
           <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>curl -fsSL https://hbx.sh | sh</code>. It prints an API URL and a key.</p></div></div>
           <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
-          <div class="step"><div class="n">03</div><div><h3>Use it, then let it go</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
+          <div class="step"><div class="n">03</div><div><h3>Run and delete it</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
         </div></div>
       <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
         <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">hello.ts</span></div>
@@ -115,7 +115,7 @@ box.<span class="f">delete</span>()</code></pre>
   <section class="sec">
     <div class="hb-tex hb-tex--dots" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">what is in the box</span><h2>What agents <b>reach for.</b></h2></div><p>One API for the things agents need.</p></div>
+      <div class="sec-h"><div><span class="eb">what is in the box</span><h2>What agents <b>reach for</b></h2></div><p>One API for the things agents need.</p></div>
       <div class="feats">{features.map((feature) => <div class="feat"><Fragment set:html={feature.art} /><div><h3>{feature.title}</h3><p>{feature.text}</p><code>{feature.code}</code></div></div>)}</div>
     </div>
   </section>
@@ -124,14 +124,14 @@ box.<span class="f">delete</span>()</code></pre>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in paperrow">
-      <div class="hb-paper"><span class="hb-eyebrow">hermitbox desktop</span><h2>Sandboxes on your own computer.</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows, with a window that shows every box and what it is doing. It is being built now.</p><p>The <a href="/download/">download page</a> lists each build as it is published. On a server, <a href={`${docsUrl}/`}>the docs</a> have what you need today.</p></div>
-      <div class="prose"><h2>Adapts to your host</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker, and turns on more when the host has it: containers with Docker or Podman, virtual machines with KVM. What a host cannot do is switched off on that host alone, and Hermitbox says what would turn it on.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a></p></div>
+      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Sandboxes on your own computer</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows, with a window that shows every box and what it is doing. It is being built now.</p><p>The <a href="/download/">download page</a> lists each build as it is published. On a server, <a href={`${docsUrl}/`}>the docs</a> have what you need today.</p></div>
+      <div class="prose"><h2>Adapts to your host</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker. It turns on containers when Docker or Podman is present, and virtual machines when KVM is. Anything the host lacks stays off on that host, and Hermitbox says what would turn it on.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a></p></div>
     </div>
   </section>
 
   <section class="close">
     <div class="scene" data-hb-scene data-time="night" data-crabs="4" data-asleep data-nowander data-px="3" data-sky="0.72" data-shore="0.84" data-sun="0.16" data-fade-top="#0A1150" data-fade-bottom="#050A2E" data-fade-rows="30"></div>
-    <div class="in"><span class="eb">open source · AGPL-3.0-only</span><h2>Give your agent <b>a box.</b></h2>
+    <div class="in"><span class="eb">open source · AGPL-3.0-only</span><h2>Give your agent <b>a box</b></h2>
       <p>Paste one line, or hand the prompt to your agent and let it do the rest.</p>
       <AgentPanel variant="hero" />
     </div>
