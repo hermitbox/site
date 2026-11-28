@@ -1,0 +1,23 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+/** The top bar on every page. */
+import { docsUrl, repoUrl } from '../lib/agents'
+import { art } from '../lib/art'
+interface Props { current?: string }
+const { current } = Astro.props
+const links = [
+  { href: `${docsUrl}/`, label: 'Docs' },
+  { href: '/download/', label: 'Download' },
+  { href: '/agents/', label: 'Agents' },
+]
+---
+<header class="topbar"><div class="in">
+  <a class="hb-logo" href="/" aria-label="Hermitbox home" set:html={art.logo} />
+  <nav class="topbar__links" aria-label="Primary">
+    {links.map((link) => <a href={link.href} aria-current={current === link.href ? 'page' : undefined}>{link.label}</a>)}
+  </nav>
+  <div class="end">
+    <a class="hb-btn hb-btn--secondary hb-btn--sm hide-sm" href={repoUrl}><Fragment set:html={art.github} />GitHub</a>
+    <a class="hb-btn hb-btn--primary hb-btn--sm" href="/#install">Install</a>
+  </div>
+</div></header>

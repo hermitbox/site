@@ -1,0 +1,17 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+/** The footer on every page, with the design system's ASCII crab. */
+import { docsUrl, repoUrl } from '../lib/agents'
+import { art } from '../lib/art'
+---
+<footer class="foot"><div class="in"><div class="g">
+  <div><pre aria-hidden="true"><span class="bx">  .--------------.
+  | &gt;_   .-------|
+  |      |  </span><span class="cr">o  o</span><span class="bx"> |   </span><span class="cl">__</span><span class="bx">
+  |      | </span><span class="cr">(####)</span><span class="bx">|</span><span class="cl">==(  &gt;</span><span class="bx">
+  '------'  </span><span class="cr">/|\</span><span class="bx">  '   </span><span class="cl">""</span></pre><a class="hb-logo" href="/" aria-label="Hermitbox home" set:html={art.logo} /></div>
+  <div><h4>product</h4><a href={`${docsUrl}/`}>Docs</a><a href="/download/">Desktop app</a><a href="/agents/">Use with your agent</a><a href={`${repoUrl}/releases`}>Releases</a></div>
+  <div><h4>build</h4><a href={`${docsUrl}/sdk/typescript/`}>TypeScript SDK</a><a href={`${docsUrl}/sdk/python/`}>Python SDK</a><a href={`${docsUrl}/connect/cli/`}>CLI</a><a href={`${docsUrl}/mcp/`}>MCP</a></div>
+  <div><h4>for agents</h4><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href={`${docsUrl}/llms.txt`}>Docs llms.txt</a><a href={repoUrl}>GitHub</a></div>
+</div>
+<div class="bar"><span>Open source: AGPL-3.0-only. SDKs and integrations Apache-2.0.</span><span>security@hermitbox.dev</span></div></div></footer>

@@ -1,0 +1,27 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+/** One dialog per agent, opened by the panel's targets. Without script the targets go to /agents/. */
+import { agents } from '../lib/agents'
+import AgentSteps from './AgentSteps.astro'
+---
+{agents.map((agent) => (
+  <dialog class="hb-dialog agent-dialog" id={`agent-${agent.id}`} aria-labelledby={`agent-${agent.id}-title`}>
+    <div class="hb-dialog__bar"><span>add to {agent.name.toLowerCase()}</span><span>hermitbox mcp</span></div>
+    <div class="hb-dialog__body">
+      <h2 class="hb-dialog__title" id={`agent-${agent.id}-title`}>Add Hermitbox to {agent.name}</h2>
+      <AgentSteps agent={agent} />
+    </div>
+    <form method="dialog" class="hb-dialog__foot"><a class="hb-btn hb-btn--ghost" href={`/agents/#${agent.id}`}>All agents</a><button class="hb-btn hb-btn--secondary">Close</button></form>
+  </dialog>
+))}
+<script is:inline>
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element && event.target.closest('a[data-agent]')
+    const dialog = target && document.getElementById(`agent-${target.dataset.agent}`)
+    if (!dialog || typeof dialog.showModal !== 'function') return
+    event.preventDefault()
+    dialog.showModal()
+  })
+  for (const dialog of document.querySelectorAll('dialog.agent-dialog'))
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })
+</script>

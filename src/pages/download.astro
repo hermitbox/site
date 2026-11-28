@@ -1,0 +1,77 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+/** Hermitbox Desktop's download page. It is built with every file unavailable; the Worker fills in
+ * the files dl.hbx.sh has published (worker/download.ts), so the page never links to a missing file. */
+import AgentPanel from '../components/AgentPanel.astro'
+import Page from '../layouts/Page.astro'
+import { installLine, repoUrl } from '../lib/agents'
+import { files } from '../lib/downloads'
+const platforms = [
+  { id: 'linux', name: 'Linux', needs: 'x86_64 or arm64. Runs Hermitbox natively, as your user, without root.' },
+  { id: 'macos', name: 'macOS', needs: 'Apple silicon or Intel. Runs Hermitbox in a small Linux VM the app manages.' },
+  { id: 'windows', name: 'Windows', needs: 'Windows 10 or 11, 64-bit. Runs Hermitbox in its own WSL2 distribution, which the app sets up.' },
+] as const
+const keysUrl = `${repoUrl}/blob/main/deploy/release-keys.pem`
+---
+<Page title="Download Hermitbox Desktop" description="Hermitbox Desktop for Linux, macOS and Windows: sandboxes on your own computer, from dl.hbx.sh." path="/download/">
+  <div data-dl-state="none" id="downloads">
+    <section class="page-h"><div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--bottom"></div><div class="in">
+      <span class="eb">hermitbox desktop</span>
+      <h1>Sandboxes on <b>your own computer.</b></h1>
+      <p class="lead">Download, open, and Hermitbox runs on this machine with nothing to set up. The window shows every box, its state and what it is doing; your agent connects in one click.</p>
+      <p class="dl-state dl-state--none"><strong>No build is published yet.</strong> The first desktop builds are being made now and appear here, from <code>dl.hbx.sh</code>, as soon as they are out. On Linux you can use Hermitbox today with <code>{installLine}</code>.</p>
+      <p class="dl-state dl-state--ready">Version <strong data-dl-version>—</strong>, from <code>dl.hbx.sh</code>.</p>
+    </div></section>
+
+    <section class="sec" style="padding-top:0"><div class="in">
+      <div class="platforms">
+        {platforms.map((platform) => {
+          const mine = files.filter((file) => file.platform === platform.id)
+          const main = mine.find((file) => file.main)
+          return (
+            <div class="platform" id={platform.id}>
+              <div class="panel-bar"><span><b>{platform.name}</b></span><span>{main?.arch}</span></div>
+              <div class="txt">
+                <h3>{platform.name}</h3>
+                <p>{platform.needs}</p>
+                <a class="hb-btn hb-btn--primary hb-btn--lg" aria-disabled="true" data-dl-file={main?.id} data-dl-name={`Download for ${platform.name}`}>Not published yet</a>
+                <ul>
+                  {mine.map((file) => (
+                    <li data-dl-row={file.id}><span>{file.label} · {file.arch}</span><span data-dl-size={file.id}>not yet</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div></section>
+
+    <section class="sec" style="padding-top:0"><div class="in prose">
+      <h2>macOS and Windows: not signed by Apple or Microsoft</h2>
+      <div class="unsigned">
+        <p>The macOS and Windows builds are <strong>self-signed</strong>. They are not notarised by Apple and not signed with a certificate Windows trusts, so each one warns you the first time you open it. That warning is about who vouches for the file, not about what is in it: how to check the file yourself is below.</p>
+        <p><strong>macOS.</strong> Open the <code>.dmg</code> and drag Hermitbox to Applications. The first time you open it, macOS says it cannot check the developer. Click “Done”, then open “System Settings”, “Privacy &amp; Security”, scroll to the message about Hermitbox and click “Open Anyway”. You do this once.</p>
+        <p><strong>Windows.</strong> Run the installer. SmartScreen says it protected your PC. Click “More info”, check that the file is the one you downloaded, then click “Run anyway”. You do this once.</p>
+        <p><strong>Linux.</strong> Nothing to unlock. Make the AppImage executable (<code>chmod +x</code>) and run it, or install the <code>.deb</code> or <code>.rpm</code>.</p>
+      </div>
+
+      <h2>Check what you downloaded</h2>
+      <p>Every file has its SHA-512 on this page and an ML-DSA-65 statement beside it on <code>dl.hbx.sh</code>, signed with Hermitbox's release key. The app checks that signature itself before it installs any update. To check the first download by hand:</p>
+<pre><code># the SHA-512 must match the one shown next to the file above
+sha512sum Hermitbox-*
+
+# the statement names the file's version, platform and SHA-512; check its signature
+# with OpenSSL 3.5 or later and the release key from the repository
+curl -fsSLO {keysUrl.replace('/blob/', '/raw/')}
+openssl pkeyutl -verify -pubin -inkey release-keys.pem -rawin \
+  -in Hermitbox-*.statement -sigfile Hermitbox-*.statement.sig</code></pre>
+      <p>The release key's public half is <a href={keysUrl}>deploy/release-keys.pem</a> in the repository. Signatures are post-quantum (ML-DSA-65, FIPS 204); the operating systems' own code signatures are classical, and these builds don't rely on them.</p>
+    </div></section>
+
+    <section class="sec" style="padding-top:0"><div class="in">
+      <div class="sec-h"><div><span class="eb">or skip the window</span><h2>Hand it to <b>your agent.</b></h2></div><p>On Linux, one line installs Hermitbox itself. Or copy the prompt and let your agent install it and connect itself.</p></div>
+      <AgentPanel />
+    </div></section>
+  </div>
+</Page>

@@ -1,0 +1,161 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+/** The front page: what Hermitbox is, the three ways in, and where to go next. Copy is plain and
+ * provisional until the copywriting file arrives; every claim is something the product does today. */
+import AgentPanel from '../components/AgentPanel.astro'
+import Page from '../layouts/Page.astro'
+import { docsUrl, repoUrl } from '../lib/agents'
+import { art } from '../lib/art'
+const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
+const features = [
+  { art: art['feat-terminal'], title: 'Commands', text: 'Run a command and get the result, or stream it as it runs.', code: 'box.run() · box.stream()' },
+  { art: art['feat-files'], title: 'Files', text: 'Read and write files that stay with the box under /data.', code: 'box.read() · box.write()' },
+  { art: art['feat-git'], title: 'Git', text: 'Clone, branch, commit and push inside the box.', code: 'box.git.clone()' },
+  { art: art['feat-ports'], title: 'Ports', text: 'Publish a port and get a URL for it.', code: 'box.expose(port)' },
+  { art: art['feat-webhooks'], title: 'Webhooks', text: 'Get a signed call on every state change.', code: 'hermitbox.webhook()' },
+  { art: art['feat-idle-policy'], title: 'Idle policy', text: 'Keep a box awake, or let it sleep after a quiet spell.', code: 'box.keepAlive() · box.setIdle()' },
+]
+const ascii = Array.from({ length: 16 }, (_, row) =>
+  Array.from({ length: 40 }, (_, col) => ['~~~   ', '-     ', '  ~ ~ ', '   .  ', ' ~~   '][(row * 7 + col * 3) % 5]).join(''),
+).join('\n')
+---
+<Page title="Hermitbox: sandboxes on machines you own" description="Hermitbox runs sandboxes for your agents and code on Linux machines you own. One command installs it, as an ordinary user." path="/">
+  <section class="hero" id="install">
+    <div class="beach" data-hb-scene data-time="deep" data-crabs="5" data-interactive data-labels data-hint data-px="3" data-sky="0.3" data-shore="0.52" data-sun="0.82" data-clouds="5" data-fade-bottom="#0A1150" data-fade-rows="30"></div>
+    <div class="in"><div class="copy">
+      <span class="eb">sandboxes on hosts you own</span>
+      <h1>A box for every <b>agent.</b></h1>
+      <p class="lead">Hermitbox runs sandboxes on Linux machines you own: a laptop, a server, or many of them. Each box can run commands, keep files, sleep when idle and wake on the next call, and be snapshotted and forked.</p>
+      <AgentPanel variant="hero" />
+      <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Get the desktop app</a></div>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
+    <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
+    <div class="in">
+      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Each box is <b>its own machine.</b></h2></div><p>Choose how strongly it is isolated, keep its files, let it sleep, fork it. The same API on every tier.</p></div>
+      <div class="three">
+        <div><div class="panel-bar"><span><b>isolation</b> · five tiers</span><span>vm</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="2" data-px="3" data-sky="0" data-shore="0.24" data-clouds="0"></div>
+          <div class="cmd"><span class="p">$ </span>hermitbox run --isolation vm -- uname -r</div>
+          <div class="txt"><h3>Walls you choose</h3><p>From a plain process to a microVM with its own kernel. Ask for a tier and you get it, or a refusal that says what the host is missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
+        <div><div class="panel-bar"><span><b>idle</b></span><span>sleeping</span></div><div class="mini" data-hb-scene data-time="night" data-crabs="2" data-asleep data-nowander data-px="3" data-sky="0.36" data-shore="0.52" data-clouds="1"></div>
+          <div class="cmd"><span class="p">$ </span>await box.sleep()</div>
+          <div class="txt"><h3>Sleeps when idle</h3><p>A quiet box goes to sleep with its state kept, and wakes on the next connection or API call.</p></div></div>
+        <div><div class="panel-bar"><span><b>snapshots</b></span><span id="forkcount">1 box</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="1" data-px="3" data-sky="0.34" data-shore="0.52" data-clouds="2" data-max="5" id="forker"></div>
+          <div class="cmd"><span class="p">$ </span>await snapshot.fork()</div>
+          <div class="txt"><h3>Snapshot and fork</h3><p>Snapshot a box at any point, then start as many copies from it as the job needs.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dusk">
+    <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" id="tide"></div>
+    <div class="in life">
+      <div><span class="eb">the lifecycle</span><h2>Six verbs. <b>One crab.</b></h2><p>Press one and the crab acts it out. The words are the API's own.</p>
+        <ul><li><code>start()</code>Start compute.</li><li><code>stop()</code>Stop compute and keep the data.</li><li><code>sleep()</code>Suspend, keeping the data.</li><li><code>wake()</code>Resume where it slept.</li><li><code>rest()</code>Archive the data and release compute.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
+      <div class="demo"><div class="panel-bar"><span><b>box</b> · an illustration</span><span class="hb-status" data-state="running" id="st"><i class="hb-pip"></i><span id="stw">running</span></span></div>
+        <div class="ctl" role="group" aria-label="Lifecycle">{verbs.map((verb) => <button type="button" data-v={verb} aria-pressed="false"><Fragment set:html={art[`verb-${verb}`]} />{verb}</button>)}</div>
+        <div class="say"><span id="say"><span class="k">await</span> box.<span class="f">wake</span>()</span><span class="m">illustration</span></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
+    <div class="in codegrid">
+      <div><span class="eb">the sdk</span><h2>A box in <b>a few lines.</b></h2>
+        <div class="steps">
+          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>curl -fsSL https://hbx.sh | sh</code> or ask your agent to. It prints the API URL and key.</p></div></div>
+          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI, MCP or plain HTTP.</p></div></div>
+          <div class="step"><div class="n">03</div><div><h3>Use it, then let it go</h3><p>Run commands, write files, publish ports. Delete it in <code>finally</code>.</p></div></div>
+        </div></div>
+      <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
+        <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">hello.ts</span></div>
+<pre data-pane="ts"><code><span class="k">import</span> {'{'} Hermitbox {'}'} <span class="k">from</span> <span class="s">'hermitbox'</span>
+<span class="k">const</span> {'{'} HERMITBOX_API_URL: url, HERMITBOX_API_KEY: key {'}'} = process.env
+<span class="k">if</span> (!url || !key) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">'Set HERMITBOX_API_URL and HERMITBOX_API_KEY'</span>)
+<span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>({'{'} url, key {'}'})
+<span class="k">const</span> box = <span class="k">await</span> hb.<span class="f">sandbox</span>()
+<span class="k">try</span> {'{'}
+  <span class="k">const</span> result = <span class="k">await</span> box.<span class="f">run</span>([<span class="s">'echo'</span>, <span class="s">'hello'</span>])
+  <span class="k">if</span> (result.code !== 0) <span class="k">throw new</span> <span class="f">Error</span>(result.stderr)
+  console.<span class="f">log</span>(result.stdout.<span class="f">trimEnd</span>())
+{'}'} <span class="k">finally</span> {'{'} <span class="k">await</span> box.<span class="f">delete</span>() {'}'}</code></pre>
+<pre data-pane="py" hidden><code><span class="k">import</span> os
+<span class="k">from</span> hermitbox <span class="k">import</span> Hermitbox
+<span class="k">with</span> <span class="f">Hermitbox</span>(url=os.environ[<span class="s">'HERMITBOX_API_URL'</span>], key=os.environ[<span class="s">'HERMITBOX_API_KEY'</span>]) <span class="k">as</span> hb:
+    box = hb.<span class="f">sandbox</span>()
+    <span class="k">try</span>:
+        result = box.<span class="f">run</span>([<span class="s">'echo'</span>, <span class="s">'hello'</span>])
+        <span class="f">print</span>(result.stdout)
+    <span class="k">finally</span>: box.<span class="f">delete</span>()</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="hb-tex hb-tex--dots" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
+    <div class="in">
+      <div class="sec-h"><div><span class="eb">what is in the box</span><h2>What agents <b>reach for.</b></h2></div><p>Each box comes with the tools agents use all day, through one API.</p></div>
+      <div class="feats">{features.map((feature) => <div class="feat"><Fragment set:html={feature.art} /><div><h3>{feature.title}</h3><p>{feature.text}</p><code>{feature.code}</code></div></div>)}</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
+    <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
+    <div class="in paperrow">
+      <div class="hb-paper"><span class="hb-eyebrow">hermitbox desktop</span><h2>Sandboxes on your own computer.</h2><p>Hermitbox Desktop brings it to Linux, macOS and Windows, with a window that shows every box and what it is doing. It is being built now.</p><p>The <a href="/download/">download page</a> lists each build as it is published. On a server, <a href={`${docsUrl}/`}>the docs</a> have what you need today.</p></div>
+      <div class="prose"><h2>Runs where you run it</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker, and turns on more when the host has it: containers with Docker or Podman, virtual machines with KVM. What a host cannot do is switched off on that host alone, and Hermitbox says what would turn it on.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a></p></div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="scene" data-hb-scene data-time="night" data-crabs="4" data-asleep data-nowander data-px="3" data-sky="0.72" data-shore="0.84" data-sun="0.16" data-fade-top="#0A1150" data-fade-bottom="#050A2E" data-fade-rows="30"></div>
+    <div class="in"><span class="eb">open source · AGPL-3.0-only</span><h2>Give your agent <b>a box.</b></h2>
+      <p>Paste one line, or hand the prompt to your agent and let it do the rest.</p>
+      <AgentPanel variant="hero" />
+    </div>
+  </section>
+
+  <script slot="scripts" is:inline>
+    (() => {
+      const scene = (id) => document.getElementById(id) && document.getElementById(id)._hb
+      const forker = scene('forker'), count = document.getElementById('forkcount')
+      if (forker) {
+        const live = () => forker.crabs.filter((c) => ['wash', 'leave'].indexOf(c.mode) < 0)
+        setInterval(() => {
+          const l = live()
+          if (!l.length) return forker.create()
+          if (l.length >= 4) return forker.del(l[0])
+          const c = l[l.length - 1]
+          forker.snapshot(c)
+          setTimeout(() => forker.fork(c, 20 + Math.random() * (forker.w - 40), forker.shoreY + 28 + Math.random() * Math.max(1, forker.h - forker.shoreY - 30)), 700)
+        }, 2600)
+        setInterval(() => { const n = live().length; count.textContent = n + (n === 1 ? ' box' : ' boxes') }, 400)
+      }
+      const tide = scene('tide')
+      if (tide) {
+        const crab = tide.crabs[0]
+        crab.x = Math.round(tide.w * 0.74); crab.y = tide.shoreY + 28; crab.dir = -1; tide.draw()
+        const states = { start: 'running', stop: 'stopped', sleep: 'sleeping', wake: 'running', rest: 'resting', snapshot: 'snapshotting' }
+        const st = document.getElementById('st'), word = document.getElementById('stw'), say = document.getElementById('say')
+        document.querySelectorAll('[data-v]').forEach((button) => button.addEventListener('click', () => {
+          const verb = button.dataset.v
+          tide[verb](crab)
+          document.querySelectorAll('[data-v]').forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'))
+          st.dataset.state = states[verb]; word.textContent = states[verb]
+          say.innerHTML = '<span class="k">await</span> box.<span class="f">' + verb + '</span>()'
+          if (verb === 'snapshot') setTimeout(() => { st.dataset.state = 'running'; word.textContent = 'running' }, 900)
+        }))
+      }
+      const tabs = document.querySelectorAll('[data-tab]'), file = document.getElementById('tabfile')
+      tabs.forEach((tab) => tab.addEventListener('click', () => {
+        tabs.forEach((other) => other.setAttribute('aria-selected', other === tab ? 'true' : 'false'))
+        document.querySelectorAll('[data-pane]').forEach((pane) => { pane.hidden = pane.dataset.pane !== tab.dataset.tab })
+        file.textContent = tab.dataset.tab === 'ts' ? 'hello.ts' : 'hello.py'
+      }))
+    })()
+  </script>
+</Page>
