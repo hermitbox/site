@@ -171,7 +171,7 @@ body { background: var(--bg); }
 .agent-steps p { margin: 0 0 8px; }
 .agent-steps .hb-agent__cmd code { font-size: 13px; }
 .steps-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
-.prompt-full { white-space: pre-wrap; }
+.prompt-full { white-space: pre-wrap; quotes: none; }
 
 /* dialogs */
 dialog.agent-dialog { padding: 0; color: var(--ink); width: min(620px, calc(100% - 32px)); max-height: calc(100% - 48px); }

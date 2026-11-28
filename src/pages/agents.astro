@@ -4,24 +4,25 @@
 import AgentPanel from '../components/AgentPanel.astro'
 import AgentSteps from '../components/AgentSteps.astro'
 import Page from '../layouts/Page.astro'
-import { agents, docsUrl, prompt } from '../lib/agents'
+import { agents, docsUrl, prompt, rootNote } from '../lib/agents'
 import { art } from '../lib/art'
 ---
 <Page title="Use Hermitbox with your agent" description="Connect Claude, Cursor, VS Code, Codex or ChatGPT to Hermitbox through hermitbox mcp, or hand your agent one prompt." path="/agents/">
   <section class="page-h"><div class="hb-tex hb-tex--dots" aria-hidden="true"></div><div class="hb-seam hb-seam--bottom"></div><div class="in">
-    <span class="eb">agent native</span>
+    <span class="eb">mcp</span>
     <h1>Use it with <b>your agent.</b></h1>
-    <p class="lead">Hermitbox speaks MCP through <code>hermitbox mcp</code>. Give your agent the prompt and it installs and connects itself, or add it to each agent with its own one step below.</p>
+    <p class="lead">Hermitbox speaks MCP through <code>hermitbox mcp</code>. Give your agent the prompt and it installs and connects itself, or set it up in your client below.</p>
     <AgentPanel />
   </div></section>
   <section class="sec" style="padding-top:0"><div class="in">
     <div class="prose"><h2>The prompt</h2><p>This is what “copy prompt” puts on your clipboard. It works with any agent that can run commands on your machine.</p>
       <div class="hb-agent__prompt"><q class="prompt-full">{prompt}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy-text={prompt}><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
     </div>
-    <h2 class="h2" style="margin:56px 0 20px">Each agent's own way</h2>
+    <h2 class="h2" style="margin:56px 0 12px">Set up by client</h2>
+    <p class="steps-note" style="margin:0 0 20px">{rootNote.replace(/`/g, '')}</p>
     <div class="agent-list">
       {agents.map((agent) => (
-        <section id={agent.id} aria-labelledby={`${agent.id}-h`}><h2 id={`${agent.id}-h`}>{agent.name}</h2><AgentSteps agent={agent} /></section>
+        <section id={agent.id} aria-labelledby={`${agent.id}-h`}><h2 id={`${agent.id}-h`}>{agent.name}</h2><AgentSteps agent={agent} root={false} /></section>
       ))}
     </div>
     <div class="prose"><p>The tools the server offers, its HTTP transport and its limits are in the docs: <a href={`${docsUrl}/mcp/`}>MCP</a>. Agents can read the whole of the docs from <a href={`${docsUrl}/llms.txt`}>llms.txt</a>.</p></div>

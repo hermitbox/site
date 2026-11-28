@@ -1,10 +1,10 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
 /** One agent's install steps, shared by its dialog and its section on /agents/. */
-import { type Agent, rootBinary, userBinary } from '../lib/agents'
+import { type Agent, rootNote } from '../lib/agents'
 import { art } from '../lib/art'
-interface Props { agent: Agent }
-const { agent } = Astro.props
+interface Props { agent: Agent; root?: boolean }
+const { agent, root = true } = Astro.props
 const inline = (text: string) =>
   text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
     .replace(/`([^`]+)`/g, '<code class="hb-code-inline">$1</code>')
@@ -22,4 +22,4 @@ const inline = (text: string) =>
   ))}
 </ol>
 {agent.note && <p class="steps-note">{agent.note}</p>}
-<p class="steps-note">Installed as root? Use <code class="hb-code-inline">{rootBinary}</code> instead of <code class="hb-code-inline">{userBinary}</code>. No key goes in any config: <code class="hb-code-inline">hermitbox mcp</code> reads the credentials the installer saved.</p>
+{root && <p class="steps-note" set:html={inline(rootNote)} />}

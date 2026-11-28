@@ -18,7 +18,7 @@ const keysUrl = `${repoUrl}/blob/main/deploy/release-keys.pem`
     <section class="page-h"><div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--bottom"></div><div class="in">
       <span class="eb">hermitbox desktop</span>
       <h1>Sandboxes on <b>your own computer.</b></h1>
-      <p class="lead">Download, open, and Hermitbox runs on this machine with nothing to set up. The window shows every box, its state and what it is doing; your agent connects in one click.</p>
+      <p class="lead">Download it, open it, and Hermitbox runs on this machine, with a window that shows every box and what it is doing.</p>
       <p class="dl-state dl-state--none"><strong>No build is published yet.</strong> The first desktop builds are being made now and appear here, from <code>dl.hbx.sh</code>, as soon as they are out. On Linux you can use Hermitbox today with <code>{installLine}</code>.</p>
       <p class="dl-state dl-state--ready">Version <strong data-dl-version>—</strong>, from <code>dl.hbx.sh</code>.</p>
     </div></section>
@@ -57,7 +57,7 @@ const keysUrl = `${repoUrl}/blob/main/deploy/release-keys.pem`
       </div>
 
       <h2>Check what you downloaded</h2>
-      <p>Every file has its SHA-512 on this page and an ML-DSA-65 statement beside it on <code>dl.hbx.sh</code>, signed with Hermitbox's release key. The app checks that signature itself before it installs any update. To check the first download by hand:</p>
+      <p>Each published file is listed here with its SHA-512, and with an ML-DSA-65 statement on <code>dl.hbx.sh</code> signed with Hermitbox's release key. To check a download by hand:</p>
 <pre><code># the SHA-512 must match the one shown next to the file above
 sha512sum Hermitbox-*
 
