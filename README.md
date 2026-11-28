@@ -10,8 +10,8 @@ bun run check    # tests, types, build, and the build check
 ```
 
 `bun run deploy` builds, checks and deploys the `hermitbox-site` Worker with pinned wrangler; it needs
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment. The Worker answers only on
-its workers.dev address until `hermitbox.dev` is added as its custom domain.
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment. Each pull request gets a
+preview at `pr-<n>-site.priv.hbx.sh` (`.github/workflows/preview.yml`).
 
 - `src/pages/`: the pages, `llms.txt` and `llms-full.txt`.
 - `src/lib/agents.ts`: the install line, the prompt and each agent's install step, read by every page.

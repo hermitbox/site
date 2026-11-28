@@ -22,7 +22,8 @@ export const prompt = [
 ].join('\n')
 
 export type Step = { text: string; command?: string; link?: { label: string; href: string } }
-export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string }
+/** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only. */
+export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string; button?: boolean }
 
 const server = (command: string) => ({ command, args: ['mcp'] })
 const base64 = (text: string) => Buffer.from(text, 'utf8').toString('base64')
@@ -84,13 +85,11 @@ export const agents: Agent[] = [
   {
     id: 'chatgpt',
     name: 'ChatGPT',
-    lead: 'ChatGPT on the web connects to a public MCP endpoint, which comes with hosted Hermitbox.',
-    steps: [
-      { text: 'Hosted Hermitbox is not running yet, so there is no endpoint to add today.' },
-      { text: 'Until then, give the prompt to an agent that runs on your machine, or use Codex.' },
-    ],
-    note: 'No one-click install for ChatGPT exists yet.',
+    lead: 'ChatGPT on the web connects to a public MCP server over HTTPS. Hermitbox’s MCP server listens on your machine, so there is nothing for ChatGPT to add.',
+    steps: [{ text: 'Give the prompt to an agent that runs on your machine, or use Codex.' }],
+    button: false,
   },
+
 ]
 
 /** One agent's steps as Markdown, for /agents/ in llms-full.txt. */
@@ -101,9 +100,8 @@ export function agentMarkdown(agent: Agent) {
     if (step.command) lines.push('', '   ```sh', `   ${step.command}`, '   ```')
   })
   if (agent.note) lines.push('', agent.note)
-  lines.push(
-    '',
-    `Installed as root? Use \`${rootBinary}\` instead of \`${userBinary}\`. No key goes in any config.`,
-  )
   return lines.join('\n')
 }
+
+export const rootNote = `Installed as root? Use \`${rootBinary}\` instead of \`${userBinary}\`. No key goes in any config: \`hermitbox mcp\` reads the credentials the installer saved.`
+export const platformLine = 'Linux (x86_64 or aarch64), as your own user. No root, no Docker.'

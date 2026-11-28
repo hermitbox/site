@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The design system's agent install panel: the install line, the copy-prompt (the one red action)
  * and the one-click targets, which open each agent's dialog (AgentDialogs) or, without script, /agents/. */
-import { agents, installLine, prompt, promptLabel } from '../lib/agents'
+import { agents, installLine, platformLine, prompt, promptLabel } from '../lib/agents'
 import { art } from '../lib/art'
 interface Props { variant?: 'hero' | 'compact' }
 const { variant } = Astro.props
@@ -17,11 +17,12 @@ const { variant } = Astro.props
     <div class="hb-agent__prompt"><q title={prompt}>{promptLabel}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy-text={prompt} aria-label="Copy the prompt for your agent"><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
   </div>
   <div class="hb-agent__row">
-    <span class="hb-agent__label">or one click</span>
+    <span class="hb-agent__label">or add to your agent</span>
     <div class="hb-agent__targets">
-      {agents.map((agent) => (
+      {agents.filter((agent) => agent.button !== false).map((agent) => (
         <a class="hb-agent__target" href={`/agents/#${agent.id}`} data-agent={agent.id}><Fragment set:html={art.plug} /><small>add to</small>{agent.name}</a>
       ))}
     </div>
   </div>
+  <div class="hb-agent__foot">{platformLine}</div>
 </div>

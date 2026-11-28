@@ -51,7 +51,7 @@ Source: ${site}. Docs: ${docsUrl} (their own llms.txt is ${docsUrl}/llms.txt).
 ${installLine}
 \`\`\`
 
-Run it as your ordinary user on Linux x86_64 or aarch64, never with sudo unless you want the server preset. It asks nothing, starts Hermitbox and prints its API URL and key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
+Run it as your own user on Linux (x86_64 or aarch64). No root, no Docker. It asks nothing, installs and starts Hermitbox, and prints its API URL and key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
 
 ## The prompt for your agent
 
@@ -69,11 +69,11 @@ ${agents.map(agentMarkdown).join('\n\n')}
 
 ## Hermitbox Desktop
 
-The desktop app runs Hermitbox on your own computer: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Downloads come from dl.hbx.sh; the page ${site}/download/ lists what is published (nothing yet, on 2026-11-28). Files the page offers:
+The desktop app runs Hermitbox on your own computer: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Downloads come from dl.hbx.sh; the page ${site}/download/ lists what is published. Files the page offers:
 
 ${platforms}
 
-The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Every file has a SHA-512 and an ML-DSA-65 statement signed with the release key (${repoUrl}/blob/main/deploy/release-keys.pem); the app checks it before installing any update.
+The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the release key (${repoUrl}/blob/main/deploy/release-keys.pem).
 
 ## Licence
 
