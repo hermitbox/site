@@ -25,7 +25,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="in"><div class="copy">
       <span class="eb">sandboxes on hosts you own</span>
       <h1>A box for every <b>agent.</b></h1>
-      <p class="lead">Hermitbox runs sandboxes on Linux machines you own: a laptop, a server, or many of them. Each box can run commands, keep files, sleep when idle and wake on the next call, and be snapshotted and forked.</p>
+      <p class="lead">Hermitbox runs sandboxes on Linux machines you own. Each one runs commands, keeps files, sleeps when idle and forks on demand.</p>
       <AgentPanel variant="hero" />
       <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Get the desktop app</a></div>
     </div></div>
@@ -64,32 +64,41 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="sec">
     <div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in codegrid">
-      <div><span class="eb">the sdk</span><h2>A box in <b>a few lines.</b></h2>
+      <div><span class="eb">the sdk</span><h2>Your first <b>box.</b></h2>
         <div class="steps">
-          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>curl -fsSL https://hbx.sh | sh</code> or ask your agent to. It prints the API URL and key.</p></div></div>
-          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI, MCP or plain HTTP.</p></div></div>
-          <div class="step"><div class="n">03</div><div><h3>Use it, then let it go</h3><p>Run commands, write files, publish ports. Delete it in <code>finally</code>.</p></div></div>
+          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>curl -fsSL https://hbx.sh | sh</code>. It prints an API URL and a key.</p></div></div>
+          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
+          <div class="step"><div class="n">03</div><div><h3>Use it, then let it go</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
         </div></div>
       <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
         <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">hello.ts</span></div>
 <pre data-pane="ts"><code><span class="k">import</span> {'{'} Hermitbox {'}'} <span class="k">from</span> <span class="s">'hermitbox'</span>
-<span class="k">const</span> {'{'} HERMITBOX_API_URL: url, HERMITBOX_API_KEY: key {'}'} = process.env
-<span class="k">if</span> (!url || !key) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">'Set HERMITBOX_API_URL and HERMITBOX_API_KEY'</span>)
-<span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>({'{'} url, key {'}'})
+
+<span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>({'{'}
+  url: process.env.HERMITBOX_API_URL!,
+  key: process.env.HERMITBOX_API_KEY!,
+{'}'})
+
 <span class="k">const</span> box = <span class="k">await</span> hb.<span class="f">sandbox</span>()
-<span class="k">try</span> {'{'}
-  <span class="k">const</span> result = <span class="k">await</span> box.<span class="f">run</span>([<span class="s">'echo'</span>, <span class="s">'hello'</span>])
-  <span class="k">if</span> (result.code !== 0) <span class="k">throw new</span> <span class="f">Error</span>(result.stderr)
-  console.<span class="f">log</span>(result.stdout.<span class="f">trimEnd</span>())
-{'}'} <span class="k">finally</span> {'{'} <span class="k">await</span> box.<span class="f">delete</span>() {'}'}</code></pre>
+
+<span class="k">const</span> result = <span class="k">await</span> box.<span class="f">run</span>(<span class="s">'echo hello'</span>)
+console.<span class="f">log</span>(result.stdout) <span class="c">// hello</span>
+
+<span class="k">await</span> box.<span class="f">delete</span>()</code></pre>
 <pre data-pane="py" hidden><code><span class="k">import</span> os
 <span class="k">from</span> hermitbox <span class="k">import</span> Hermitbox
-<span class="k">with</span> <span class="f">Hermitbox</span>(url=os.environ[<span class="s">'HERMITBOX_API_URL'</span>], key=os.environ[<span class="s">'HERMITBOX_API_KEY'</span>]) <span class="k">as</span> hb:
-    box = hb.<span class="f">sandbox</span>()
-    <span class="k">try</span>:
-        result = box.<span class="f">run</span>([<span class="s">'echo'</span>, <span class="s">'hello'</span>])
-        <span class="f">print</span>(result.stdout)
-    <span class="k">finally</span>: box.<span class="f">delete</span>()</code></pre>
+
+hb = <span class="f">Hermitbox</span>(
+    url=os.environ[<span class="s">'HERMITBOX_API_URL'</span>],
+    key=os.environ[<span class="s">'HERMITBOX_API_KEY'</span>],
+)
+
+box = hb.<span class="f">sandbox</span>()
+
+result = box.<span class="f">run</span>(<span class="s">'echo hello'</span>)
+<span class="f">print</span>(result.stdout)  <span class="c"># hello</span>
+
+box.<span class="f">delete</span>()</code></pre>
       </div>
     </div>
   </section>

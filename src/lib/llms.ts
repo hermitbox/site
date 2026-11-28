@@ -57,7 +57,9 @@ Run it as your ordinary user on Linux x86_64 or aarch64, never with sudo unless 
 
 Any agent that can run commands on your machine can do the whole setup from this prompt:
 
-> ${prompt}
+\`\`\`text
+${prompt}
+\`\`\`
 
 ## Use with your agent
 

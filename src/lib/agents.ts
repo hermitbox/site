@@ -14,13 +14,12 @@ export const rootBinary = '/usr/local/bin/hermitbox'
 export const promptLabel = 'Install Hermitbox and set it up for me'
 export const prompt = [
   'Install Hermitbox on this machine and connect yourself to it.',
-  `Run \`${installLine}\` as my ordinary user, never with sudo; it asks nothing and starts a local Hermitbox.`,
-  `Then add \`hermitbox mcp\` to your own MCP settings by its absolute path (\`${userBinary}\`, with ~ expanded).`,
+  `Run \`${installLine}\` as my ordinary user, never with sudo.`,
+  `Then add \`hermitbox mcp\` to your MCP settings by its absolute path (${userBinary}).`,
   'It reads the credentials the installer saved, so never copy a key into a config file or this chat.',
   `For anything else, follow ${docsUrl}/llms.txt.`,
   'Prove it works: create a sandbox, run `echo hello` in it, show me the output, then delete it.',
-  'If a capability is off on this machine, tell me what `hermitbox doctor` says would turn it on.',
-].join(' ')
+].join('\n')
 
 export type Step = { text: string; command?: string; link?: { label: string; href: string } }
 export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string }
