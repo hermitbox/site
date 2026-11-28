@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** The site as Markdown for agents: llms.txt (the index, after llmstxt.org) and llms-full.txt (every
+ * page's content). Built from the same data as the pages. Not for the product docs, which publish
+ * their own llms.txt at docs.hermitbox.dev. */
+import { agentMarkdown, agents, docsUrl, installLine, prompt, repoUrl } from './agents'
+import { files } from './downloads'
+
+const site = 'https://hermitbox.dev'
+const summary =
+  'Hermitbox runs sandboxes on Linux machines you own: one command installs it as an ordinary user, and each sandbox can run commands, keep files, sleep when idle, wake on the next call, and be snapshotted and forked. Open source, AGPL-3.0-only; SDKs and integrations Apache-2.0.'
+
+export function llmsIndex() {
+  return `# Hermitbox
+
+> ${summary}
+
+Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
+
+## Site
+
+- [Front page](${site}/): what Hermitbox is and the three ways to install it
+- [Use with your agent](${site}/agents/): the prompt and each agent's own install step (Claude, Cursor, VS Code, Codex, ChatGPT)
+- [Hermitbox Desktop](${site}/download/): the desktop app for Linux, macOS and Windows, from dl.hbx.sh
+- [Everything on this site as one file](${site}/llms-full.txt)
+
+## Docs
+
+- [Documentation index for agents](${docsUrl}/llms.txt): every docs page, with Markdown twins
+- [MCP](${docsUrl}/mcp/): the tools \`hermitbox mcp\` offers and its transports
+
+## Optional
+
+- [Source code](${repoUrl})
+- [Releases](${repoUrl}/releases)
+`
+}
+
+export function llmsFull() {
+  const platforms = ['linux', 'macos', 'windows']
+    .map((platform) => `- ${platform}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
+    .join('\n')
+  return `# Hermitbox
+
+> ${summary}
+
+Source: ${site}. Docs: ${docsUrl} (their own llms.txt is ${docsUrl}/llms.txt).
+
+## Install
+
+\`\`\`sh
+${installLine}
+\`\`\`
+
+Run it as your ordinary user on Linux x86_64 or aarch64, never with sudo unless you want the server preset. It asks nothing, starts Hermitbox and prints its API URL and key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
+
+## The prompt for your agent
+
+Any agent that can run commands on your machine can do the whole setup from this prompt:
+
+> ${prompt}
+
+## Use with your agent
+
+\`hermitbox mcp\` is an MCP server over stdio. It reads the credentials the installer saved, so no key goes in any agent's config.
+
+${agents.map(agentMarkdown).join('\n\n')}
+
+## Hermitbox Desktop
+
+The desktop app runs Hermitbox on your own computer: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Downloads come from dl.hbx.sh; the page ${site}/download/ lists what is published (nothing yet, on 2026-11-28). Files the page offers:
+
+${platforms}
+
+The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Every file has a SHA-512 and an ML-DSA-65 statement signed with the release key (${repoUrl}/blob/main/deploy/release-keys.pem); the app checks it before installing any update.
+
+## Licence
+
+Hermitbox is open source under AGPL-3.0-only. Its SDKs and integrations are Apache-2.0.
+`
+}

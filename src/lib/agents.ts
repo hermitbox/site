@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** The three ways in on every page: the install line, the copy-prompt and each agent's own install
+ * step. Pages, dialogs, /agents/ and llms.txt all read this one list, so they never disagree.
+ * Not for the product's behaviour: what `hermitbox mcp` does is documented at docs.hermitbox.dev. */
+
+export const installLine = 'curl -fsSL https://hbx.sh | sh'
+export const docsUrl = 'https://docs.hermitbox.dev'
+export const repoUrl = 'https://github.com/hermitbox/hermitbox'
+
+/** The ordinary-user preset installs the CLI here; a root install puts it in /usr/local/bin. */
+export const userBinary = '~/.local/bin/hermitbox'
+export const rootBinary = '/usr/local/bin/hermitbox'
+
+export const promptLabel = 'Install Hermitbox and set it up for me'
+export const prompt = [
+  'Install Hermitbox on this machine and connect yourself to it.',
+  `Run \`${installLine}\` as my ordinary user, never with sudo; it asks nothing and starts a local Hermitbox.`,
+  `Then add \`hermitbox mcp\` to your own MCP settings by its absolute path (\`${userBinary}\`, with ~ expanded).`,
+  'It reads the credentials the installer saved, so never copy a key into a config file or this chat.',
+  `For anything else, follow ${docsUrl}/llms.txt.`,
+  'Prove it works: create a sandbox, run `echo hello` in it, show me the output, then delete it.',
+  'If a capability is off on this machine, tell me what `hermitbox doctor` says would turn it on.',
+].join(' ')
+
+export type Step = { text: string; command?: string; link?: { label: string; href: string } }
+export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string }
+
+const server = (command: string) => ({ command, args: ['mcp'] })
+const base64 = (text: string) => Buffer.from(text, 'utf8').toString('base64')
+
+/** Cursor resolves `${userHome}` in `command` (cursor.com/docs/context/mcp, read 2026-11-28). */
+export const cursorConfig = JSON.stringify(server('${userHome}/.local/bin/hermitbox'))
+export const cursorLink = `cursor://anysphere.cursor-deeplink/mcp/install?name=hermitbox&config=${base64(cursorConfig)}`
+
+/** In the fixed order the design system gives: Claude, Cursor, VS Code, Codex, ChatGPT. */
+export const agents: Agent[] = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    lead: 'Claude Code adds it with one command.',
+    steps: [
+      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      {
+        text: 'Add the MCP server for your user:',
+        command: `claude mcp add --transport stdio --scope user hermitbox -- ${userBinary} mcp`,
+      },
+      { text: 'Check it: `claude mcp get hermitbox`. In Claude Desktop, paste the prompt instead.' },
+    ],
+    note: 'A one-click Claude Desktop extension is not published yet.',
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    lead: 'Cursor opens its own install dialog from this link.',
+    steps: [
+      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      { text: 'Open the link and confirm in Cursor.', link: { label: 'Add to Cursor', href: cursorLink } },
+      { text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:', command: cursorConfig },
+    ],
+  },
+  {
+    id: 'vscode',
+    name: 'VS Code',
+    lead: 'VS Code adds it to your user profile with one command.',
+    steps: [
+      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      {
+        text: 'Add the MCP server:',
+        command: `code --add-mcp "{\\"name\\":\\"hermitbox\\",\\"type\\":\\"stdio\\",\\"command\\":\\"$HOME/.local/bin/hermitbox\\",\\"args\\":[\\"mcp\\"]}"`,
+      },
+      { text: 'Copilot agent mode lists the hermitbox tools after a reload.' },
+    ],
+    note: 'VS Code documents no install link yet, so this one is a command.',
+  },
+  {
+    id: 'codex',
+    name: 'Codex',
+    lead: 'Codex adds it with one command.',
+    steps: [
+      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      { text: 'Add the MCP server:', command: `codex mcp add hermitbox -- ${userBinary} mcp` },
+      { text: 'It lands in `~/.codex/config.toml` as `[mcp_servers.hermitbox]`.' },
+    ],
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    lead: 'ChatGPT on the web connects to a public MCP endpoint, which comes with hosted Hermitbox.',
+    steps: [
+      { text: 'Hosted Hermitbox is not running yet, so there is no endpoint to add today.' },
+      { text: 'Until then, give the prompt to an agent that runs on your machine, or use Codex.' },
+    ],
+    note: 'No one-click install for ChatGPT exists yet.',
+  },
+]
+
+/** One agent's steps as Markdown, for /agents/ in llms-full.txt. */
+export function agentMarkdown(agent: Agent) {
+  const lines = [`### ${agent.name}`, '', agent.lead, '']
+  agent.steps.forEach((step, i) => {
+    lines.push(`${i + 1}. ${step.text}${step.link ? ` [${step.link.label}](${step.link.href})` : ''}`)
+    if (step.command) lines.push('', '   ```sh', `   ${step.command}`, '   ```')
+  })
+  if (agent.note) lines.push('', agent.note)
+  lines.push(
+    '',
+    `Installed as root? Use \`${rootBinary}\` instead of \`${userBinary}\`. No key goes in any config.`,
+  )
+  return lines.join('\n')
+}

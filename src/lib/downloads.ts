@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** Hermitbox Desktop's downloads: which files the page offers, and the manifest on dl.hbx.sh that
+ * says where each one is. The page is built with every file unavailable; the Worker fills in the
+ * published ones at request time. Not for building or signing the app (hermitbox/desktop does). */
+
+export const manifestUrl = 'https://dl.hbx.sh/desktop/downloads.json'
+export const downloadHost = 'dl.hbx.sh'
+
+export type Platform = 'linux' | 'macos' | 'windows'
+export type FileId = (typeof files)[number]['id']
+
+/** Every file the page has a place for, in the order it shows them. */
+export const files = [
+  { id: 'linux-x86_64-appimage', platform: 'linux', label: 'AppImage', arch: 'x86_64', main: true },
+  { id: 'linux-aarch64-appimage', platform: 'linux', label: 'AppImage', arch: 'arm64', main: false },
+  { id: 'linux-x86_64-deb', platform: 'linux', label: '.deb', arch: 'x86_64', main: false },
+  { id: 'linux-x86_64-rpm', platform: 'linux', label: '.rpm', arch: 'x86_64', main: false },
+  { id: 'macos-aarch64-dmg', platform: 'macos', label: '.dmg', arch: 'Apple silicon', main: true },
+  { id: 'macos-x86_64-dmg', platform: 'macos', label: '.dmg', arch: 'Intel', main: false },
+  { id: 'windows-x86_64-exe', platform: 'windows', label: 'Installer (.exe)', arch: 'x64', main: true },
+  { id: 'windows-x86_64-msi', platform: 'windows', label: '.msi', arch: 'x64', main: false },
+] as const
+
+export type PublishedFile = {
+  id: FileId
+  url: string
+  bytes: number
+  sha512: string
+  statement: string
+  signature: string
+}
+export type Manifest = { version: string; files: PublishedFile[] }
+
+const known = new Set<string>(files.map((file) => file.id))
+const onDownloadHost = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === downloadHost && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
+/** Reads the manifest's JSON. Anything malformed, unknown or off dl.hbx.sh is left out, so the page
+ * never links somewhere else; an unusable manifest is `undefined` and the page says nothing is out. */
+export function parseManifest(value: unknown): Manifest | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const { version, files: listed } = value as { version?: unknown; files?: unknown }
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) return undefined
+  if (!Array.isArray(listed)) return undefined
+  const seen = new Set<string>()
+  const published = listed.filter((file): file is PublishedFile => {
+    if (!file || typeof file !== 'object') return false
+    const { id, url, bytes, sha512, statement, signature } = file as Record<string, unknown>
+    if (typeof id !== 'string' || !known.has(id) || seen.has(id)) return false
+    if (!onDownloadHost(url) || !onDownloadHost(statement) || !onDownloadHost(signature)) return false
+    if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0) return false
+    if (typeof sha512 !== 'string' || !/^[0-9a-f]{128}$/.test(sha512)) return false
+    seen.add(id)
+    return true
+  })
+  const href = (value: string) => new URL(value).href
+  const normal = published.map((file) => ({
+    id: file.id,
+    url: href(file.url),
+    bytes: file.bytes,
+    sha512: file.sha512,
+    statement: href(file.statement),
+    signature: href(file.signature),
+  }))
+  return normal.length ? { version, files: normal } : undefined
+}
+
+export function size(bytes: number) {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`
+}
