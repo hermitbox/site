@@ -23,7 +23,7 @@ for (const root of ['public/design-system', 'dist/design-system']) {
 const pages = walk('dist').filter((file) => file.endsWith('.html'))
 for (const page of pages) {
   const html = readFileSync(page, 'utf8')
-  for (const needle of ['class="hb-agent', 'curl -fsSL https://hbx.sh | sh', 'hb-agent__copy--primary', 'id="agent-cursor"', 'rel="describedby"'])
+  for (const needle of ['class="hb-agent', 'curl -fsSL https://hbx.sh | sh', 'hb-agent__copy--primary', 'data-copy-text=', 'id="agent-cursor"', 'rel="describedby"'])
     if (!html.includes(needle)) failures.push(`${page} lacks ${needle}`)
 }
 for (const file of ['dist/llms.txt', 'dist/llms-full.txt', 'dist/favicon.svg', 'dist/robots.txt'])

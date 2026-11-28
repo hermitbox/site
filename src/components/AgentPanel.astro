@@ -10,11 +10,11 @@ const { variant } = Astro.props
 <div class:list={['hb-agent', variant && `hb-agent--${variant}`]}>
   <div class="hb-agent__row">
     <span class="hb-agent__label">run it yourself</span>
-    <div class="hb-agent__cmd"><code><span class="p">$</span>{installLine}</code><button class="hb-agent__copy" type="button" data-copy={installLine} aria-label="Copy the install line"><Fragment set:html={art.copy} /><span>copy</span></button></div>
+    <div class="hb-agent__cmd"><code><span class="p">$</span>{installLine}</code><button class="hb-agent__copy" type="button" data-copy-text={installLine} aria-label="Copy the install line"><Fragment set:html={art.copy} /><span>copy</span></button></div>
   </div>
   <div class="hb-agent__row">
     <span class="hb-agent__label">or ask your agent</span>
-    <div class="hb-agent__prompt"><q title={prompt}>{promptLabel}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy={prompt} aria-label="Copy the prompt for your agent"><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
+    <div class="hb-agent__prompt"><q title={prompt}>{promptLabel}</q><button class="hb-agent__copy hb-agent__copy--primary" type="button" data-copy-text={prompt} aria-label="Copy the prompt for your agent"><Fragment set:html={art.copy} /><span>copy prompt</span></button></div>
   </div>
   <div class="hb-agent__row">
     <span class="hb-agent__label">or one click</span>
