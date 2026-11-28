@@ -131,7 +131,7 @@ body { background: var(--bg); }
 .foot .g { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
 .foot pre { font: 13px/16px var(--font-mono); margin: 0 0 16px; color: var(--term-box); }
 .foot pre .cr { color: var(--term-prompt); } .foot pre .cl { color: var(--term-claw); }
-.foot h4 { font: 12px/16px var(--font-mono); color: var(--ink-subtle); margin: 0 0 12px; font-weight: 400; }
+.foot .foot-h { font: 12px/16px var(--font-mono); color: var(--ink-subtle); margin: 0 0 12px; font-weight: 400; }
 .mk .foot a { display: block; color: var(--ink-muted); text-decoration: none; font-size: 14px; line-height: 28px; }
 .mk .foot a:hover { color: var(--ink); }
 .foot .hb-logo { color: var(--ink); }
@@ -171,6 +171,7 @@ body { background: var(--bg); }
 .agent-steps { margin: 0; padding-left: 20px; display: grid; gap: 12px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
 .agent-steps p { margin: 0 0 8px; }
 .agent-steps .hb-agent__cmd code { font-size: 13px; }
+.hb-agent__cmd .p { user-select: none; }
 .steps-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
 .prompt-full { white-space: pre-wrap; quotes: none; }
 
