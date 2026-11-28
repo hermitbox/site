@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** hermitbox.dev's Worker: serves the built site, fills the download page from dl.hbx.sh, and keeps
- * every address but hermitbox.dev itself (the workers.dev preview) out of search engines. */
+/** hermitbox.dev's Worker: serves the built site, fills the download page from dl.hbx.sh, sends
+ * www.hermitbox.dev to hermitbox.dev, and keeps every other address (the workers.dev preview) out
+ * of search engines. */
 import { fillDownloads, readManifest } from './download'
 
 export const productionHost = 'hermitbox.dev'
+const wwwHost = `www.${productionHost}`
 
 type Env = { ASSETS: Fetcher }
 
@@ -19,6 +21,10 @@ const security: Record<string, string> = {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.hostname === wwwHost) {
+      url.hostname = productionHost
+      return Response.redirect(url.toString(), 301)
+    }
     let answer = await env.ASSETS.fetch(request)
     if (url.pathname === '/download/' && answer.ok) answer = fillDownloads(answer, await readManifest())
     const headers = new Headers(answer.headers)
