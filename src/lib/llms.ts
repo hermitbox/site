@@ -3,18 +3,18 @@
  * page's content). Built from the same data as the pages. Not for the product docs, which publish
  * their own llms.txt at docs.hermitbox.dev. */
 import { agentMarkdown, agents, docsUrl, installLine, prompt, repoUrl } from './agents'
-import { files } from './downloads'
+import { desktopKeyBeside, desktopKeyUrl, files, type Platform, verifyCommands } from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
-  'Hermitbox runs sandboxes on Linux machines you own: one command installs it as an ordinary user, and each sandbox can run commands, keep files, sleep when idle, wake on the next call, and be snapshotted and forked. Open source, AGPL-3.0-only; SDKs and integrations Apache-2.0.'
+  'Hermitbox runs sandboxes on Linux machines you own, installed with one command as an ordinary user. Each sandbox runs commands, keeps files, sleeps when idle, wakes on the next call, and supports snapshots and forks. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
 
 export function llmsIndex() {
   return `# Hermitbox
 
 > ${summary}
 
-Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
+Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no root, no Docker; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
 
 ## Site
 
@@ -36,8 +36,9 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user; it as
 }
 
 export function llmsFull() {
-  const platforms = ['linux', 'macos', 'windows']
-    .map((platform) => `- ${platform}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
+  const names = { linux: 'Linux', macos: 'macOS', windows: 'Windows' } as const satisfies Record<Platform, string>
+  const platforms = (Object.keys(names) as Platform[])
+    .map((platform) => `- ${names[platform]}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
     .join('\n')
   return `# Hermitbox
 
@@ -73,7 +74,11 @@ The desktop app runs Hermitbox on your own computer: natively on Linux, in a sma
 
 ${platforms}
 
-The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the release key (${repoUrl}/blob/main/deploy/release-keys.pem).
+The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the desktop release key (${desktopKeyUrl}; each version also carries a copy at ${desktopKeyBeside('<version>')}). The statement names the release, its version, the file's id and its SHA-512. To check a file by hand:
+
+\`\`\`sh
+${verifyCommands}
+\`\`\`
 
 ## Licence
 

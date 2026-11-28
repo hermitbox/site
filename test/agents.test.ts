@@ -25,3 +25,7 @@ test('llms.txt follows llmstxt.org: an H1, a blockquote, then H2 link lists', ()
   expect(llmsIndex()).toContain('## Optional')
   for (const agent of agents) expect(llmsFull()).toContain(`### ${agent.name}`)
 })
+test("llms-full.txt fences Cursor's JSON config as json and commands as sh", () => {
+  expect(llmsFull()).toContain(`   \`\`\`json\n   ${cursorConfig}\n`)
+  expect(llmsFull()).toContain(`   \`\`\`sh\n   ${installLine}\n`)
+})
