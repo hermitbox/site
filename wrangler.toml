@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # hermitbox.dev's Worker (worker/index.ts) over the built site (dist/). Until Fahad says it goes
-# public, it answers only on its workers.dev preview address: no routes or custom domain here.
+# public, it answers only on its workers.dev address: no routes or custom domain here. Preview
+# versions (scripts/preview.sh) answer at pr-<n>-site.priv.hbx.sh through the preview router.
 name = "hermitbox-site"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
-preview_urls = false
+preview_urls = true
 
 [assets]
 directory = "dist"
