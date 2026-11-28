@@ -52,7 +52,7 @@ body { background: var(--bg); }
 .panel-bar b { font-weight: 400; color: var(--ink); }
 .mini { height: 200px; border-bottom: 1px solid var(--border); }
 .cmd { font: 12px/18px var(--font-mono); color: var(--term-muted); padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--term-bg); overflow-x: auto; white-space: nowrap; }
-.cmd .p { color: var(--term-prompt); }
+.cmd .p { color: var(--term-prompt); user-select: none; }
 .cmd b { font-weight: 400; color: var(--term-ok); }
 .txt { padding: 20px 20px 24px; }
 .txt h3 { font: 400 26px/30px var(--font-heading); margin: 0 0 8px; }
