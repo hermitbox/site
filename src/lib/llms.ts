@@ -3,18 +3,18 @@
  * page's content). Built from the same data as the pages. Not for the product docs, which publish
  * their own llms.txt at docs.hermitbox.dev. */
 import { agentMarkdown, agents, docsUrl, installLine, prompt, repoUrl } from './agents'
-import { desktopKeyBeside, desktopKeyUrl, files, verifyCommands } from './downloads'
+import { desktopKeyBeside, desktopKeyUrl, files, type Platform, verifyCommands } from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
-  'Hermitbox runs sandboxes on Linux machines you own: one command installs it as an ordinary user, and each sandbox can run commands, keep files, sleep when idle, wake on the next call, and be snapshotted and forked. Open source, AGPL-3.0-only; SDKs and integrations Apache-2.0.'
+  'Hermitbox runs sandboxes on Linux machines you own, installed with one command as an ordinary user. Each sandbox runs commands, keeps files, sleeps when idle, wakes on the next call, and supports snapshots and forks. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
 
 export function llmsIndex() {
   return `# Hermitbox
 
 > ${summary}
 
-Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
+Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no root, no Docker; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
 
 ## Site
 
@@ -36,8 +36,9 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user; it as
 }
 
 export function llmsFull() {
-  const platforms = ['linux', 'macos', 'windows']
-    .map((platform) => `- ${platform}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
+  const names = { linux: 'Linux', macos: 'macOS', windows: 'Windows' } as const satisfies Record<Platform, string>
+  const platforms = (Object.keys(names) as Platform[])
+    .map((platform) => `- ${names[platform]}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
     .join('\n')
   return `# Hermitbox
 
