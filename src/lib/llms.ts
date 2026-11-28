@@ -3,7 +3,7 @@
  * page's content). Built from the same data as the pages. Not for the product docs, which publish
  * their own llms.txt at docs.hermitbox.dev. */
 import { agentMarkdown, agents, docsUrl, installLine, prompt, repoUrl } from './agents'
-import { files } from './downloads'
+import { desktopKeyBeside, desktopKeyUrl, files, verifyCommands } from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
@@ -73,7 +73,11 @@ The desktop app runs Hermitbox on your own computer: natively on Linux, in a sma
 
 ${platforms}
 
-The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the release key (${repoUrl}/blob/main/deploy/release-keys.pem).
+The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the desktop release key (${desktopKeyUrl}; each version also carries a copy at ${desktopKeyBeside('<version>')}). The statement names the release, its version, the file's id and its SHA-512. To check a file by hand:
+
+\`\`\`sh
+${verifyCommands}
+\`\`\`
 
 ## Licence
 

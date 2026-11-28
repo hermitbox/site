@@ -4,14 +4,13 @@
  * the files dl.hbx.sh has published (worker/download.ts), so the page never links to a missing file. */
 import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
-import { installLine, repoUrl } from '../lib/agents'
-import { files } from '../lib/downloads'
+import { installLine } from '../lib/agents'
+import { desktopKeyBeside, desktopKeyFile, desktopKeyUrl, files, verifyCommands } from '../lib/downloads'
 const platforms = [
   { id: 'linux', name: 'Linux', needs: 'x86_64 or arm64. Runs Hermitbox natively, as your user, without root.' },
   { id: 'macos', name: 'macOS', needs: 'Apple silicon or Intel. Runs Hermitbox in a small Linux VM the app manages.' },
   { id: 'windows', name: 'Windows', needs: 'Windows 10 or 11, 64-bit. Runs Hermitbox in its own WSL2 distribution, which the app sets up.' },
 ] as const
-const keysUrl = `${repoUrl}/blob/main/deploy/release-keys.pem`
 ---
 <Page title="Download Hermitbox Desktop" description="Hermitbox Desktop for Linux, macOS and Windows: sandboxes on your own computer, from dl.hbx.sh." path="/download/">
   <div data-dl-state="none" id="downloads">
@@ -57,16 +56,9 @@ const keysUrl = `${repoUrl}/blob/main/deploy/release-keys.pem`
       </div>
 
       <h2>Check what you downloaded</h2>
-      <p>Each published file is listed here with its SHA-512, and with an ML-DSA-65 statement on <code>dl.hbx.sh</code> signed with Hermitbox's release key. To check a download by hand:</p>
-<pre><code># the SHA-512 must match the one shown next to the file above
-sha512sum Hermitbox-*
-
-# the statement names the file's version, platform and SHA-512; check its signature
-# with OpenSSL 3.5 or later and the release key from the repository
-curl -fsSLO {keysUrl.replace('/blob/', '/raw/')}
-openssl pkeyutl -verify -pubin -inkey release-keys.pem -rawin \
-  -in Hermitbox-*.statement -sigfile Hermitbox-*.statement.sig</code></pre>
-      <p>The release key's public half is <a href={keysUrl}>deploy/release-keys.pem</a> in the repository. Signatures are post-quantum (ML-DSA-65, FIPS 204); the operating systems' own code signatures are classical, and these builds don't rely on them.</p>
+      <p>Each published file is listed here with its SHA-512, its statement and the statement's ML-DSA-65 signature, all on <code>dl.hbx.sh</code>. The statement names the release, its version, the file's id and its SHA-512, and is signed with the desktop release key. Download the file, its statement and its signature, then check them by hand:</p>
+<pre><code>{verifyCommands}</code></pre>
+      <p>The desktop release key's public half is <a href={desktopKeyUrl}>keys/{desktopKeyFile}</a> in <code>hermitbox/desktop</code>. Each version also carries a copy beside its files, at <code>{desktopKeyBeside('<version>')}</code>. Signatures are post-quantum (ML-DSA-65, FIPS 204); the operating systems' own code signatures are classical, and these builds don't rely on them.</p>
     </div></section>
 
     <section class="sec" style="padding-top:0"><div class="in">

@@ -6,6 +6,32 @@
 export const manifestUrl = 'https://dl.hbx.sh/desktop/downloads.json'
 export const downloadHost = 'dl.hbx.sh'
 
+/** The desktop release key's public half (ML-DSA-65), kept in hermitbox/desktop. It is not the
+ * daemon and CLI release key in hermitbox/hermitbox. Each version on dl.hbx.sh carries a copy beside
+ * its files, at `desktopKeyBeside(version)`. */
+export const desktopKeyFile = 'desktop-release.pem'
+export const desktopKeyUrl = `https://github.com/hermitbox/desktop/blob/main/keys/${desktopKeyFile}`
+export const desktopKeyRawUrl = `https://raw.githubusercontent.com/hermitbox/desktop/main/keys/${desktopKeyFile}`
+export const desktopKeyBeside = (version: string) => `https://${downloadHost}/desktop/${version}/${desktopKeyFile}`
+
+/** Checking a download by hand. A file's statement (`<file>.statement`) is four lines, each ending
+ * in a newline: `hermitbox-desktop release`, the version, the file's id and its SHA-512 in hex. Its
+ * signature (`<file>.statement.sig`) is pure ML-DSA-65 over those bytes, with an empty context. */
+export const verifyCommands = `# Download the desktop release key.
+curl -fsSLO ${desktopKeyRawUrl}
+
+# Check the statement's ML-DSA-65 signature with OpenSSL 3.5 or later.
+openssl pkeyutl \\
+  -verify \\
+  -pubin \\
+  -inkey ${desktopKeyFile} \\
+  -rawin \\
+  -in <file>.statement \\
+  -sigfile <file>.statement.sig
+
+# Print the file's SHA-512. It must match the statement's last line.
+sha512sum <file>`
+
 export type Platform = 'linux' | 'macos' | 'windows'
 export type FileId = (typeof files)[number]['id']
 
