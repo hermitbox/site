@@ -1,7 +1,7 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The top bar on every page. */
-import { docsUrl, repoUrl } from '../lib/agents'
+import { docsUrl, downloadUrl, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 const { current } = Astro.props
 const links = [
   { href: `${docsUrl}/`, label: 'Docs' },
-  { href: '/download/', label: 'Download' },
+  { href: downloadUrl, label: 'Download' },
   { href: '/agents/', label: 'Agents' },
 ]
 ---

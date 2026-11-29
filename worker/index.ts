@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** hermitbox.dev's Worker: serves the built site, fills the download page from dl.hbx.sh and the
- * front page's newest release from GitHub, sends www.hermitbox.dev to hermitbox.dev, and keeps
- * every other address (the workers.dev preview) out of search engines. */
-import { fillDownloads, readManifest } from './download'
+/** hermitbox.dev's Worker: serves the built site, fills the front page's newest release from
+ * GitHub, sends www.hermitbox.dev to hermitbox.dev, and keeps every other address (the workers.dev
+ * preview) out of search engines. Downloads are dl.hbx.sh's; the site has no download page. */
 import { fillRelease, readRelease } from './release'
 
 export const productionHost = 'hermitbox.dev'
@@ -27,11 +26,8 @@ export default {
       return Response.redirect(url.toString(), 301)
     }
     let answer = await env.ASSETS.fetch(request)
-    const filled = url.pathname === '/download/' || url.pathname === '/'
-    if (url.pathname === '/download/' && answer.ok)
-      answer = fillDownloads(answer, await readManifest())
-    if (url.pathname === '/' && answer.ok)
-      answer = fillRelease(answer, await readRelease())
+    const filled = url.pathname === '/'
+    if (filled && answer.ok) answer = fillRelease(answer, await readRelease())
     const headers = new Headers(answer.headers)
     for (const [name, value] of Object.entries(security))
       headers.set(name, value)

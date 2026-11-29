@@ -16,7 +16,7 @@ describe('unsourced', () => {
     expect(
       unsourced(
         pageText(
-          '<a href="/download/">Desktop app (soon)</a><p>It is being built now. Not published yet. Hermitbox v0.2.1, desktop 0.1.2.</p>',
+          '<a href="https://dl.hbx.sh">Desktop app (soon)</a><p>It is being built now. Not published yet. Hermitbox v0.2.1, desktop 0.1.2.</p>',
         ),
       ),
     ).toEqual([

@@ -1,7 +1,7 @@
 # hermitbox.dev
 
-The site at hermitbox.dev: the front page, the desktop download page and how to use Hermitbox with
-your agent. The product's documentation is built from
+The site at hermitbox.dev: the front page and how to use Hermitbox with your agent. Hermitbox
+Desktop downloads from [dl.hbx.sh](https://dl.hbx.sh). The product's documentation is built from
 [hermitbox/hermitbox](https://github.com/hermitbox/hermitbox) at
 [docs.hermitbox.dev](https://docs.hermitbox.dev).
 

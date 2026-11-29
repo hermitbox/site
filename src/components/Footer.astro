@@ -1,7 +1,7 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The footer on every page, with the design system's ASCII crab. */
-import { docsPages, docsUrl, repoUrl } from '../lib/agents'
+import { docsPages, docsUrl, downloadUrl, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
 ---
 <footer class="foot"><div class="in"><div class="g">
@@ -10,7 +10,7 @@ import { art } from '../lib/art'
   |      |  </span><span class="cr">o  o</span><span class="bx"> |   </span><span class="cl">__</span><span class="bx">
   |      | </span><span class="cr">(####)</span><span class="bx">|</span><span class="cl">==(  &gt;</span><span class="bx">
   '------'  </span><span class="cr">/|\</span><span class="bx">  '   </span><span class="cl">""</span></pre><a class="hb-logo" href="/" aria-label="Hermitbox home" set:html={art.logo} /></div>
-  <div><h2 class="foot-h">Product</h2><a href={`${docsUrl}/`}>Docs</a><a href="/download/">Desktop app</a><a href="/agents/">Use with your agent</a><a href={`${repoUrl}/releases`}>Releases</a></div>
+  <div><h2 class="foot-h">Product</h2><a href={`${docsUrl}/`}>Docs</a><a href={downloadUrl}>Desktop app</a><a href="/agents/">Use with your agent</a><a href={`${repoUrl}/releases`}>Releases</a></div>
   <div><h2 class="foot-h">Build</h2><a href={docsPages.typescript}>TypeScript SDK</a><a href={docsPages.python}>Python SDK</a><a href={docsPages.cli}>CLI</a><a href={docsPages.mcp}>MCP</a></div>
   <div><h2 class="foot-h">For agents</h2><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href={`${docsUrl}/llms.txt`}>Docs llms.txt</a><a href={repoUrl}>GitHub</a></div>
 </div>

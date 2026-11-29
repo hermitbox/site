@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Fills the built front page with hermitbox's newest release, read from GitHub's releases API at
  * request time. With no usable answer the page keeps its built state, which names no version. Not
- * for Hermitbox Desktop's version, which comes from dl.hbx.sh (worker/download.ts). */
+ * for Hermitbox Desktop's version, which dl.hbx.sh shows. */
 import { repoUrl } from '../src/lib/agents'
 
 export const releaseApi =
