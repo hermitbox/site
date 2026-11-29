@@ -1,10 +1,9 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The design system's agent install panel: the install line, the copy-prompt (the one red action)
- * and the one-click targets, which open each agent's dialog (AgentDialogs) or, without script, /agents/. */
+ * and the one-click targets, which open each agent's dialog (AgentDialogs) or, without script, its page in the docs. */
 import {
   agents,
-  docsUrl,
   installLine,
   platformLine,
   prompt,
@@ -30,7 +29,7 @@ const { variant } = Astro.props
     <span class="hb-agent__label">or add to your agent</span>
     <div class="hb-agent__targets">
       {agents.filter((agent) => agent.button !== false).map((agent) => (
-        <a class="hb-agent__target" href={`${docsUrl}/agents/#${agent.id}`} data-agent={agent.id}><Fragment set:html={art.plug} /><small>add to</small>{agent.name}</a>
+        <a class="hb-agent__target" href={agent.docs} data-agent={agent.id}><Fragment set:html={art.plug} /><small>add to</small>{agent.name}</a>
       ))}
     </div>
   </div>
