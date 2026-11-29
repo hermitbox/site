@@ -36,6 +36,7 @@ const server = (command: string) => ({ command, args: ['mcp'] })
 const base64 = (text: string) => Buffer.from(text, 'utf8').toString('base64')
 
 /** Cursor resolves `${userHome}` in `command` (cursor.com/docs/context/mcp, read 2026-11-28). */
+// biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor's own variable, not a template.
 export const cursorConfig = JSON.stringify(server('${userHome}/.local/bin/hermitbox'))
 export const cursorLink = `cursor://anysphere.cursor-deeplink/mcp/install?name=hermitbox&config=${base64(cursorConfig)}`
 

@@ -15,7 +15,7 @@ export async function readManifest(fetcher: typeof fetch = fetch): Promise<Manif
   }
 }
 
-const escape = (text: string) =>
+const escapeHtml = (text: string) =>
   text.replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
@@ -42,9 +42,9 @@ export function fillDownloads(page: Response, manifest: Manifest | undefined) {
         const file = row(el.getAttribute('data-dl-size'))
         if (!file) return
         const name = new URL(file.url).pathname.split('/').at(-1) ?? 'download'
-        const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
+        const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`
         el.setInnerContent(
-          `${link(file.url, size(file.bytes))} · ${link(file.statement, 'statement')} · ${link(file.signature, 'signature')}<br><span class="sha" title="SHA-512 of ${escape(decodeURIComponent(name))}">${file.sha512}</span>`,
+          `${link(file.url, size(file.bytes))} · ${link(file.statement, 'statement')} · ${link(file.signature, 'signature')}<br><span class="sha" title="SHA-512 of ${escapeHtml(decodeURIComponent(name))}">${file.sha512}</span>`,
           { html: true },
         )
       },

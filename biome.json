@@ -3,12 +3,12 @@
   "files": {
     "includes": [
       "**",
-      "!node_modules/**",
-      "!dist/**",
-      "!.astro/**",
-      "!.wrangler/**",
+      "!node_modules",
+      "!dist",
+      "!.astro",
+      "!.wrangler",
       "!bun.lock",
-      "!public/design-system/**"
+      "!public/design-system"
     ]
   },
   "formatter": {
@@ -34,5 +34,18 @@
     "rules": {
       "recommended": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
+        }
+      }
+    }
+  ]
 }
