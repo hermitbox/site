@@ -9,17 +9,31 @@ export type Cpu = 'x86_64' | 'aarch64'
 export type Machine = { platform: Platform; cpu?: Cpu }
 
 /** What `getHighEntropyValues(['architecture', 'bitness', 'platform'])` answers (WICG UA Client Hints). */
-export type Hints = { platform?: string; architecture?: string; bitness?: string; mobile?: boolean }
+export type Hints = {
+  platform?: string
+  architecture?: string
+  bitness?: string
+  mobile?: boolean
+}
 /** The older answers every browser still gives. */
-export type Legacy = { platform?: string; userAgent?: string; maxTouchPoints?: number }
+export type Legacy = {
+  platform?: string
+  userAgent?: string
+  maxTouchPoints?: number
+}
 
-const platforms: Record<string, Platform> = { macOS: 'macos', Windows: 'windows', Linux: 'linux' }
+const platforms: Record<string, Platform> = {
+  macOS: 'macos',
+  Windows: 'windows',
+  Linux: 'linux',
+}
 const cpus: Record<string, Cpu> = { x86: 'x86_64', arm: 'aarch64' }
 
 export function fromHints(hints: Hints): Machine | undefined {
   const platform = platforms[hints.platform ?? '']
   if (hints.mobile || !platform) return undefined
-  const cpu = hints.bitness === '64' ? cpus[hints.architecture ?? ''] : undefined
+  const cpu =
+    hints.bitness === '64' ? cpus[hints.architecture ?? ''] : undefined
   return cpu ? { platform, cpu } : { platform }
 }
 
@@ -33,13 +47,21 @@ export function fromLegacy({
   if (/Android|iPhone|iPad|iPod|CrOS|Mobile/.test(userAgent)) return undefined
   const text = `${platform} ${userAgent}`
   if (/Win(32|64|dows)/.test(text)) return { platform: 'windows' }
-  if (/Mac/.test(text)) return maxTouchPoints > 1 ? undefined : { platform: 'macos' }
+  if (/Mac/.test(text))
+    return maxTouchPoints > 1 ? undefined : { platform: 'macos' }
   if (!/Linux/.test(text)) return undefined
-  const cpu = /x86_64|amd64/.test(text) ? 'x86_64' : /aarch64|arm64/.test(text) ? 'aarch64' : undefined
+  const cpu = /x86_64|amd64/.test(text)
+    ? 'x86_64'
+    : /aarch64|arm64/.test(text)
+      ? 'aarch64'
+      : undefined
   return cpu ? { platform: 'linux', cpu } : { platform: 'linux' }
 }
 
-type UserAgentData = { mobile?: boolean; getHighEntropyValues?: (hints: string[]) => Promise<Hints> }
+type UserAgentData = {
+  mobile?: boolean
+  getHighEntropyValues?: (hints: string[]) => Promise<Hints>
+}
 
 export async function detect(
   browser: Legacy & { userAgentData?: UserAgentData },
@@ -48,7 +70,13 @@ export async function detect(
   if (data?.mobile) return undefined
   if (data?.getHighEntropyValues) {
     try {
-      const found = fromHints(await data.getHighEntropyValues(['architecture', 'bitness', 'platform']))
+      const found = fromHints(
+        await data.getHighEntropyValues([
+          'architecture',
+          'bitness',
+          'platform',
+        ]),
+      )
       if (found) return found
     } catch {
       // A browser may refuse high-entropy hints; the older answers still say something.
@@ -70,6 +98,7 @@ export function offer(machine: Machine): FileId[] {
   const choices = buttons(machine.platform)
   const exact = choices.filter((file) => file.cpu === machine.cpu)
   if (exact.length) return exact.map((file) => file.id)
-  if (machine.platform === 'macos' && !machine.cpu) return choices.map((file) => file.id)
+  if (machine.platform === 'macos' && !machine.cpu)
+    return choices.map((file) => file.id)
   return choices.filter((file) => file.main).map((file) => file.id)
 }

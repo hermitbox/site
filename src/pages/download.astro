@@ -5,24 +5,33 @@
 import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
 import { installLine } from '../lib/agents'
-import { desktopKeyBeside, desktopKeyFile, desktopKeyUrl, files, verifyCommands } from '../lib/downloads'
+import {
+  desktopKeyBeside,
+  desktopKeyFile,
+  desktopKeyUrl,
+  files,
+  verifyCommands,
+} from '../lib/downloads'
 import { buttons } from '../lib/machine'
 
 const platforms = [
   {
     id: 'linux',
     name: 'Linux',
-    needs: 'x86_64 or arm64. Runs Hermitbox natively, as your user, without root.',
+    needs:
+      'x86_64 or arm64. Runs Hermitbox natively, as your user, without root.',
   },
   {
     id: 'macos',
     name: 'macOS',
-    needs: 'Apple silicon or Intel. Runs Hermitbox in a small Linux VM the app manages.',
+    needs:
+      'Apple silicon or Intel. Runs Hermitbox in a small Linux VM the app manages.',
   },
   {
     id: 'windows',
     name: 'Windows',
-    needs: 'Windows 10 or 11, 64-bit. Runs Hermitbox in its own WSL2 distribution, which the app sets up.',
+    needs:
+      'Windows 10 or 11, 64-bit. Runs Hermitbox in its own WSL2 distribution, which the app sets up.',
   },
 ] as const
 ---

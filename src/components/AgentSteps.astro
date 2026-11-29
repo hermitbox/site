@@ -11,7 +11,10 @@ interface Props {
 const { agent, root = true } = Astro.props
 const inline = (text: string) =>
   text
-    .replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
+    .replace(
+      /[&<>]/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string,
+    )
     .replace(/`([^`]+)`/g, '<code class="hb-code-inline">$1</code>')
 ---
 <p class="steps-lead">{agent.lead}</p>
