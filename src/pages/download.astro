@@ -18,20 +18,18 @@ const platforms = [
   {
     id: 'linux',
     name: 'Linux',
-    needs:
-      'x86_64 or arm64. Runs Hermitbox natively, as your user, without root.',
+    needs: 'Runs Hermitbox natively, as your own user, without root.',
   },
   {
     id: 'macos',
     name: 'macOS',
-    needs:
-      'Apple silicon or Intel. Runs Hermitbox in a small Linux VM the app manages.',
+    needs: 'Runs Hermitbox in a small Linux VM the app manages.',
   },
   {
     id: 'windows',
     name: 'Windows',
     needs:
-      'Windows 10 or 11, 64-bit. Runs Hermitbox in its own WSL2 distribution, which the app sets up.',
+      'Runs Hermitbox in its own WSL2 distribution, which the app sets up. If WSL is off, Windows asks an administrator to turn it on once.',
   },
 ] as const
 ---
@@ -40,8 +38,8 @@ const platforms = [
     <section class="page-h"><div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--bottom"></div><div class="in">
       <span class="eb">Hermitbox Desktop</span>
       <h1>Sandboxes on <b>your own computer</b></h1>
-      <p class="lead">Download it, open it, and Hermitbox runs on this machine, with a window that shows every box and what it is doing.</p>
-      <p class="dl-state dl-state--none"><strong>No build is published yet.</strong> The first desktop builds are being made now and appear here, from <code>dl.hbx.sh</code>, as soon as they are out. On Linux (x86_64 or aarch64), with no root and no Docker, you can install Hermitbox today with <code>{installLine}</code>.</p>
+      <p class="lead">Open it and it installs Hermitbox on this machine as your own user, asking nothing. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent.</p>
+      <p class="dl-state dl-state--none"><strong>No build to offer right now.</strong> This page couldn't read the list of published builds from <code>dl.hbx.sh</code>. Try again in a minute. On Linux (x86_64 or aarch64), with no root and no Docker, you can install Hermitbox itself with <code>{installLine}</code>.</p>
       <p class="dl-state dl-state--ready">Version <strong data-dl-version>—</strong>, from <code>dl.hbx.sh</code>.</p>
     </div></section>
 
@@ -60,11 +58,11 @@ const platforms = [
                 <h2>{platform.name}</h2>
                 <p>{platform.needs}</p>
                 {offered.map((file) => (
-                  <a class="hb-btn hb-btn--primary hb-btn--lg" aria-disabled="true" data-dl-file={file.id} data-dl-arch-name={file.arch} data-dl-name={name(file)} hidden={!file.main}>{offered.length > 1 ? `${file.arch}: not published yet` : 'Not published yet'}</a>
+                  <a class="hb-btn hb-btn--primary hb-btn--lg" aria-disabled="true" data-dl-file={file.id} data-dl-arch-name={file.arch} data-dl-name={name(file)} hidden={!file.main}>{offered.length > 1 ? `${file.arch}: not published` : 'Not published'}</a>
                 ))}
                 <ul>
                   {mine.map((file) => (
-                    <li data-dl-row={file.id}><span>{file.label} · {file.arch}</span><span data-dl-size={file.id}>not yet</span></li>
+                    <li data-dl-row={file.id}><span>{file.label} · {file.arch}</span><span data-dl-size={file.id}>not published</span></li>
                   ))}
                 </ul>
               </div>
@@ -77,9 +75,9 @@ const platforms = [
     <section class="sec" style="padding-top:0"><div class="in prose">
       <h2>Not signed by Apple or Microsoft</h2>
       <div class="unsigned">
-        <p>The macOS and Windows builds are <strong>self-signed</strong>. Neither is notarised by Apple or signed with a certificate Windows trusts, so the system warns you the first time you open it. That warning is about the signer, not the file's contents; check the download below.</p>
+        <p>Neither build is signed by Apple or Microsoft. The macOS build is <strong>signed ad hoc</strong> and not notarised, and the Windows build carries a <strong>self-signed</strong> certificate Windows doesn't trust, so the system warns you the first time you open it. That warning is about the signer, not the file's contents; check the download below.</p>
         <h3>macOS</h3>
-        <p>Open the <code>.dmg</code> and drag Hermitbox to Applications. The first time you open it, macOS says it cannot check the developer. Click “Done”, then open “System Settings”, “Privacy &amp; Security”, scroll to the message about Hermitbox and click “Open Anyway”. You do this once.</p>
+        <p>Open the <code>.dmg</code> and drag Hermitbox to Applications. The first time you open it, macOS won't, because Apple hasn't checked it. Close the message, then open “System Settings”, “Privacy &amp; Security”, scroll to the message about Hermitbox and click “Open Anyway”. You do this once.</p>
         <h3>Windows</h3>
         <p>Run the installer. SmartScreen says it protected your PC. Click “More info”, check that the file is the one you downloaded, then click “Run anyway”. You do this once.</p>
         <h3>Linux</h3>

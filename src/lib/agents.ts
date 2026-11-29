@@ -8,6 +8,7 @@ export const docsUrl = 'https://docs.hermitbox.dev'
 /** Pages of docs.hermitbox.dev the site links to, by route. scripts/check-docs-links.ts fetches
  * every docs address in the built site, so a moved page fails the build. */
 export const docsPages = {
+  agents: `${docsUrl}/get-started/agents/`,
   cli: `${docsUrl}/get-started/cli/`,
   mcp: `${docsUrl}/reference/mcp/`,
   typescript: `${docsUrl}/sdk/typescript/`,
@@ -67,7 +68,7 @@ export const agents: Agent[] = [
     lead: 'Claude Code adds it with one command.',
     steps: [
       {
-        text: 'Install Hermitbox, if it is not on this machine yet.',
+        text: 'Install Hermitbox, if this machine doesn’t have it.',
         command: installLine,
       },
       {
@@ -75,10 +76,10 @@ export const agents: Agent[] = [
         command: `claude mcp add --transport stdio --scope user hermitbox -- ${userBinary} mcp`,
       },
       {
-        text: 'Check it: `claude mcp get hermitbox`. In Claude Desktop, paste the prompt instead.',
+        text: 'Check it: `claude mcp get hermitbox`.',
       },
     ],
-    note: 'A one-click Claude Desktop extension is not published yet.',
+    note: 'No Claude Desktop extension is published. In Claude Desktop, paste the prompt, or connect it from Hermitbox Desktop.',
   },
   {
     id: 'cursor',
@@ -87,7 +88,7 @@ export const agents: Agent[] = [
     lead: 'Cursor opens its own install dialog from this link.',
     steps: [
       {
-        text: 'Install Hermitbox, if it is not on this machine yet.',
+        text: 'Install Hermitbox, if this machine doesn’t have it.',
         command: installLine,
       },
       {
@@ -108,16 +109,17 @@ export const agents: Agent[] = [
     lead: 'VS Code adds it to your user profile with one command.',
     steps: [
       {
-        text: 'Install Hermitbox, if it is not on this machine yet.',
+        text: 'Install Hermitbox, if this machine doesn’t have it.',
         command: installLine,
       },
       {
         text: 'Add the MCP server:',
         command: `code --add-mcp "{\\"name\\":\\"hermitbox\\",\\"type\\":\\"stdio\\",\\"command\\":\\"$HOME/.local/bin/hermitbox\\",\\"args\\":[\\"mcp\\"]}"`,
       },
-      { text: 'Copilot agent mode lists the Hermitbox tools after a reload.' },
+      {
+        text: 'Copilot’s agent mode lists the Hermitbox tools after a reload.',
+      },
     ],
-    note: 'VS Code documents no install link yet, so this one is a command.',
   },
   {
     id: 'codex',
@@ -126,7 +128,7 @@ export const agents: Agent[] = [
     lead: 'Codex adds it with one command.',
     steps: [
       {
-        text: 'Install Hermitbox, if it is not on this machine yet.',
+        text: 'Install Hermitbox, if this machine doesn’t have it.',
         command: installLine,
       },
       {
@@ -142,7 +144,7 @@ export const agents: Agent[] = [
     id: 'chatgpt',
     docs: `${docsUrl}/integrations/chatgpt/`,
     name: 'ChatGPT',
-    lead: 'ChatGPT on the web connects to a public MCP server over HTTPS. Hermitbox’s MCP server listens on your machine, so there is nothing for ChatGPT to add.',
+    lead: 'ChatGPT on the web connects to MCP servers at a public HTTPS address. Hermitbox’s MCP server runs only on your machine, so there is nothing for ChatGPT to add.',
     steps: [
       {
         text: 'Give the prompt to an agent that runs on your machine, or use Codex.',

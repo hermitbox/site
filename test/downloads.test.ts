@@ -11,7 +11,11 @@ import {
 } from '../src/lib/downloads'
 import { llmsFull } from '../src/lib/llms'
 import { buttons } from '../src/lib/machine'
-import { fillDownloads, readManifest } from '../worker/download'
+import {
+  fillDownloads,
+  manifestDeadlineMs,
+  readManifest,
+} from '../worker/download'
 
 const sha = 'a'.repeat(128)
 const good = {
@@ -88,6 +92,22 @@ describe('readManifest', () => {
     ).toBeUndefined()
   })
 })
+
+test(
+  'readManifest gives up on a dl.hbx.sh that stalls, by its deadline',
+  async () => {
+    const stalled = ((_url: string, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () =>
+          reject(init.signal?.reason),
+        )
+      })) as typeof fetch
+    const started = Date.now()
+    expect(await readManifest(stalled)).toBeUndefined()
+    expect(Date.now() - started).toBeGreaterThanOrEqual(manifestDeadlineMs - 50)
+  },
+  manifestDeadlineMs + 2000,
+)
 
 describe('fillDownloads', () => {
   const built = () => {
