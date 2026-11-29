@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { desktopKeyRawUrl, desktopKeyUrl, files, parseManifest, verifyCommands } from '../src/lib/downloads'
 import { llmsFull } from '../src/lib/llms'
+import { buttons } from '../src/lib/machine'
 import { fillDownloads, readManifest } from '../worker/download'
 
 const sha = 'a'.repeat(128)
@@ -93,7 +94,8 @@ describe('fillDownloads', () => {
     expect(html).toContain('Download for Linux')
     expect(html).toContain(sha)
     expect(html).toContain('>0.1.0<')
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2)
+    const every = (['linux', 'macos', 'windows'] as const).flatMap((platform) => buttons(platform))
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(every.length - 1)
   })
 })
 

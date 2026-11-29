@@ -6,6 +6,7 @@ import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
 import { installLine } from '../lib/agents'
 import { desktopKeyBeside, desktopKeyFile, desktopKeyUrl, files, verifyCommands } from '../lib/downloads'
+import { buttons } from '../lib/machine'
 
 const platforms = [
   {
@@ -40,13 +41,18 @@ const platforms = [
         {platforms.map((platform) => {
           const mine = files.filter((file) => file.platform === platform.id)
           const main = mine.find((file) => file.main)
+          const offered = buttons(platform.id)
+          const name = (file: (typeof offered)[number]) =>
+            offered.length > 1 ? `Download for ${platform.name} (${file.arch})` : `Download for ${platform.name}`
           return (
-            <div class="platform" id={platform.id}>
-              <div class="panel-bar"><span><b>{platform.name}</b></span><span>{main?.arch}</span></div>
+            <div class="platform" id={platform.id} data-dl-platform={platform.id}>
+              <div class="panel-bar"><span><b>{platform.name}</b> <span class="hb-badge hb-badge--success" data-dl-mine hidden>Your machine</span></span><span data-dl-arch>{main?.arch}</span></div>
               <div class="txt">
                 <h2>{platform.name}</h2>
                 <p>{platform.needs}</p>
-                <a class="hb-btn hb-btn--primary hb-btn--lg" aria-disabled="true" data-dl-file={main?.id} data-dl-name={`Download for ${platform.name}`}>Not published yet</a>
+                {offered.map((file) => (
+                  <a class="hb-btn hb-btn--primary hb-btn--lg" aria-disabled="true" data-dl-file={file.id} data-dl-arch-name={file.arch} data-dl-name={name(file)} hidden={!file.main}>{offered.length > 1 ? `${file.arch}: not published yet` : 'Not published yet'}</a>
+                ))}
                 <ul>
                   {mine.map((file) => (
                     <li data-dl-row={file.id}><span>{file.label} · {file.arch}</span><span data-dl-size={file.id}>not yet</span></li>
@@ -83,3 +89,24 @@ const platforms = [
     </div></section>
   </div>
 </Page>
+
+<script>
+  // Puts the visitor's machine first and marks it. With no answer, the built order and buttons stay.
+  import { detect, type Machine, offer } from '../lib/machine'
+
+  const show = (machine: Machine | undefined) => {
+    const card = machine && document.querySelector<HTMLElement>(`[data-dl-platform="${machine.platform}"]`)
+    if (!machine || !card) return
+    const shown = offer(machine)
+    const chosen = [...card.querySelectorAll<HTMLElement>('a[data-dl-file]')].filter((button) => {
+      const on = shown.includes(button.dataset.dlFile as never)
+      button.hidden = !on
+      return on
+    })
+    const arch = card.querySelector<HTMLElement>('[data-dl-arch]')
+    if (arch) arch.textContent = chosen.map((button) => button.dataset.dlArchName).join(' · ')
+    card.querySelector<HTMLElement>('[data-dl-mine]')?.removeAttribute('hidden')
+    card.parentElement?.prepend(card)
+  }
+  detect(navigator).then(show, () => undefined)
+</script>
