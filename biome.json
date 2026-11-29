@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
     "includes": [
       "**",
@@ -8,7 +8,8 @@
       "!.astro",
       "!.wrangler",
       "!bun.lock",
-      "!public/design-system"
+      "!public/design-system",
+      "!LICENSE.md"
     ]
   },
   "formatter": {
@@ -32,7 +33,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "preset": "recommended"
     }
   },
   "overrides": [
