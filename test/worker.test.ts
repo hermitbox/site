@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The site Worker's host handling: www goes to the apex, and only the apex may be indexed. */
-import { expect, test } from 'bun:test'
+import { afterAll, beforeAll, expect, test } from 'bun:test'
 import worker from '../worker/index'
+
+// The front page asks GitHub for the newest release; these tests never reach it.
+const realFetch = globalThis.fetch
+beforeAll(() => {
+  globalThis.fetch = (async () =>
+    new Response('', { status: 503 })) as unknown as typeof fetch
+})
+afterAll(() => {
+  globalThis.fetch = realFetch
+})
 
 const assets = {
   fetch: async () => new Response('<p>page</p>', { status: 200 }),

@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
-/** One dialog per agent, opened by the panel's targets. Without script the targets go to /agents/. */
+/** One dialog per agent, opened by the panel's targets. Without script the targets go to the agent's page in the docs. */
 import { agents } from '../lib/agents'
 import AgentSteps from './AgentSteps.astro'
 ---
@@ -11,7 +11,7 @@ import AgentSteps from './AgentSteps.astro'
       <h2 class="hb-dialog__title" id={`agent-${agent.id}-title`}>Add Hermitbox to {agent.name}</h2>
       <AgentSteps agent={agent} />
     </div>
-    <form method="dialog" class="hb-dialog__foot"><a class="hb-btn hb-btn--ghost" href={agent.docs}>All agents</a><button class="hb-btn hb-btn--secondary">Close</button></form>
+    <form method="dialog" class="hb-dialog__foot"><a class="hb-btn hb-btn--ghost" href="/agents/">All agents</a><button class="hb-btn hb-btn--secondary">Close</button></form>
   </dialog>
 ))}
 <script is:inline>

@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
-/** Every agent's install step on one page: where the panel's targets go without script. */
+/** Every agent's install step on one page, where each agent dialog's “All agents” link goes. */
 import AgentPanel from '../components/AgentPanel.astro'
 import AgentSteps from '../components/AgentSteps.astro'
 import Page from '../layouts/Page.astro'
@@ -25,6 +25,6 @@ import { art } from '../lib/art'
         <section id={agent.id} aria-labelledby={`${agent.id}-h`}><h3 id={`${agent.id}-h`}>{agent.name}</h3><AgentSteps agent={agent} root={false} /></section>
       ))}
     </div>
-    <div class="prose"><p>The tools the server offers, its HTTP transport and its limits are in the docs: <a href={docsPages.mcp}>MCP</a>. Agents can read the whole of the docs from <a href={`${docsUrl}/llms.txt`}>llms.txt</a>.</p></div>
+    <div class="prose"><p>The docs carry the same steps in <a href={docsPages.agents}>Connect your agent</a>, and each agent's page there covers an install on another machine. The tools the server offers, its HTTP transport and its limits are in <a href={docsPages.mcp}>MCP</a>. Agents can read the whole of the docs from <a href={`${docsUrl}/llms.txt`}>llms.txt</a>.</p></div>
   </div></section>
 </Page>

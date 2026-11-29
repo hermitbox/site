@@ -1,10 +1,11 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-only
-/** The front page: what Hermitbox is, the three ways in, and where to go next. Copy is plain and
- * provisional until the copywriting file arrives; every claim is something the product does today. */
+/** The front page: what Hermitbox is, the three ways in, and where to go next. Every claim is one
+ * the docs at docs.hermitbox.dev or Hermitbox Desktop's README make today; the Worker fills in the
+ * newest release (worker/release.ts). */
 import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
-import { docsUrl, repoUrl } from '../lib/agents'
+import { docsUrl, installLine, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
 
 const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
@@ -18,7 +19,7 @@ const features = [
   {
     art: art['feat-files'],
     title: 'Files',
-    text: 'Read and write files that stay with the box under /data.',
+    text: 'Read and write files in the box’s data directory, which stop, sleep, rest and snapshots keep.',
     code: 'box.read() · box.write()',
   },
   {
@@ -36,7 +37,7 @@ const features = [
   {
     art: art['feat-webhooks'],
     title: 'Webhooks',
-    text: 'Get a signed call on every state change.',
+    text: 'Get a signed call when a box is created, runs, sleeps, wakes, rests, fails or is deleted.',
     code: 'hb.webhook()',
   },
   {
@@ -64,7 +65,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
       <h1>A box for every <b>agent</b></h1>
       <p class="lead">Hermitbox runs sandboxes for your agents on Linux machines you own: a laptop, a server, or a fleet.</p>
       <AgentPanel variant="hero" />
-      <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Desktop app (soon)</a></div>
+      <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Desktop app</a></div>
     </div></div>
   </section>
 
@@ -72,17 +73,17 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Isolated by <b>tier</b></h2></div><p>Choose how strongly each box is isolated. The same API works on every tier.</p></div>
+      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Isolated by <b>tier</b></h2></div><p>Choose how strongly each box is isolated, through the same API.</p></div>
       <div class="three">
         <div><div class="panel-bar"><span><b>isolation</b> · five tiers</span><span>vm</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="2" data-px="3" data-sky="0" data-shore="0.24" data-clouds="0"></div>
           <div class="cmd"><span class="p">$ </span>hermitbox run --isolation vm --image alpine:3.22 -- uname -r</div>
-          <div class="txt"><h3>Isolation tiers</h3><p>From a plain process to a microVM with its own kernel. Ask for a tier and you get it, or a refusal that says what the host is missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
+          <div class="txt"><h3>Isolation tiers</h3><p>From a confined process to a Firecracker virtual machine with its own kernel. Ask for a tier and you get it, or a refusal that says what is missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
         <div><div class="panel-bar"><span><b>idle</b></span><span>sleeping</span></div><div class="mini" data-hb-scene data-time="night" data-crabs="2" data-asleep data-nowander data-px="3" data-sky="0.36" data-shore="0.52" data-clouds="1"></div>
           <div class="cmd">await box.sleep()</div>
-          <div class="txt"><h3>Sleeps when idle</h3><p>A quiet box goes to sleep with its state kept, and wakes on the next connection or API call.</p></div></div>
+          <div class="txt"><h3>Sleeps when idle</h3><p>With an idle timer, a quiet box goes to sleep and keeps its files. The next command, connection or API call wakes it.</p></div></div>
         <div><div class="panel-bar"><span><b>snapshots</b></span><span id="forkcount">1 box</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="1" data-px="3" data-sky="0.34" data-shore="0.52" data-clouds="2" data-max="5" id="forker"></div>
           <div class="cmd">await snapshot.fork()</div>
-          <div class="txt"><h3>Snapshot and fork</h3><p>Snapshot a box at any point, then start as many copies from it as the job needs.</p></div></div>
+          <div class="txt"><h3>Snapshot and fork</h3><p>Snapshot a box’s files, then fork new, independent boxes from the snapshot.</p></div></div>
       </div>
     </div>
   </section>
@@ -90,8 +91,8 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="dusk">
     <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" id="tide"></div>
     <div class="in life">
-      <div><span class="eb">the lifecycle</span><h2>Six lifecycle <b>verbs</b></h2><p>Click a verb to see the state change. Each one is an SDK method.</p>
-        <ul><li><code>start()</code>Start compute.</li><li><code>stop()</code>Stop compute and keep the data.</li><li><code>sleep()</code>Suspend, keeping the data.</li><li><code>wake()</code>Resume where it slept.</li><li><code>rest()</code>Archive the data and release compute.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
+      <div><span class="eb">the lifecycle</span><h2>Lifecycle <b>verbs</b></h2><p>Six of a box’s verbs. Click one to see the state change. Each is an SDK method.</p>
+        <ul><li><code>start()</code>Start compute.</li><li><code>stop()</code>Stop compute and keep the data.</li><li><code>sleep()</code>Suspend or stop, keeping the data.</li><li><code>wake()</code>Run again with what sleep or rest kept.</li><li><code>rest()</code>Archive the data and release compute.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
       <div class="demo"><div class="panel-bar"><span><b>box</b> · an illustration</span><span class="hb-status" data-state="running" id="st"><i class="hb-pip"></i><span id="stw">running</span></span></div>
         <div class="ctl" role="group" aria-label="Lifecycle">{verbs.map((verb) => <button type="button" data-v={verb} aria-pressed="false"><Fragment set:html={art[`verb-${verb}`]} />{verb}</button>)}</div>
         <div class="say"><span id="say"><span class="k">await</span> box.<span class="f">wake</span>()</span><span class="m">illustration</span></div></div>
@@ -103,7 +104,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="in codegrid">
       <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
         <div class="steps">
-          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>curl -fsSL https://hbx.sh | sh</code>. It prints an API URL and a key.</p></div></div>
+          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code>. It prints an API URL and, on the first install, a key.</p></div></div>
           <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
           <div class="step"><div class="n">03</div><div><h3>Run and delete it</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
         </div></div>
@@ -161,8 +162,8 @@ box.<span class="f">delete</span>()</code></pre>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in paperrow">
-      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Sandboxes on your own computer</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows, with a window that shows every box and what it is doing. It is being built now.</p><p>The <a href="/download/">download page</a> lists each build as it is published. On a server, <a href={`${docsUrl}/`}>the docs</a> have what you need today.</p></div>
-      <div class="prose"><h2>Adapts to your host</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker. It turns on containers when Docker or Podman is present, and virtual machines when KVM is. Anything the host lacks stays off on that host, and Hermitbox says what would turn it on.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a></p></div>
+      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Sandboxes on your own computer</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent.</p><p>Get it from the <a href="/download/">download page</a>, with each file’s SHA-512 and signed statement. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
+      <div class="prose"><h2>Adapts to your host</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker. It turns on containers when Docker or Podman runs on the host, and virtual machines on x86_64 when KVM is open to it. Whatever the host lacks stays off on that host, and <code>hermitbox doctor</code> says why.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a><span data-hb-release hidden> The newest release is <a data-hb-release-link href={`${repoUrl}/releases/latest`}>on GitHub</a>.</span></p></div>
     </div>
   </section>
 
@@ -194,15 +195,18 @@ box.<span class="f">delete</span>()</code></pre>
       if (tide) {
         const crab = tide.crabs[0]
         crab.x = Math.round(tide.w * 0.74); crab.y = tide.shoreY + 28; crab.dir = -1; tide.draw()
-        const states = { start: 'running', stop: 'stopped', sleep: 'sleeping', wake: 'running', rest: 'resting', snapshot: 'snapshotting' }
+        // A snapshot restarts a running box and leaves any other state as it was.
+        const states = { start: 'running', stop: 'stopped', sleep: 'sleeping', wake: 'running', rest: 'resting' }
         const st = document.getElementById('st'), word = document.getElementById('stw'), say = document.getElementById('say')
         document.querySelectorAll('[data-v]').forEach((button) => button.addEventListener('click', () => {
           const verb = button.dataset.v
           tide[verb](crab)
           document.querySelectorAll('[data-v]').forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'))
-          st.dataset.state = states[verb]; word.textContent = states[verb]
+          const running = st.dataset.state === 'running'
+          const state = verb === 'snapshot' ? (running ? 'starting' : st.dataset.state) : states[verb]
+          st.dataset.state = state; word.textContent = state
           say.innerHTML = '<span class="k">await</span> box.<span class="f">' + verb + '</span>()'
-          if (verb === 'snapshot') setTimeout(() => { st.dataset.state = 'running'; word.textContent = 'running' }, 900)
+          if (verb === 'snapshot' && running) setTimeout(() => { st.dataset.state = 'running'; word.textContent = 'running' }, 900)
         }))
       }
       const tabs = document.querySelectorAll('[data-tab]'), file = document.getElementById('tabfile')

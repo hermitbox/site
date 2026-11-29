@@ -15,13 +15,14 @@ import {
   desktopKeyBeside,
   desktopKeyUrl,
   files,
+  manifestUrl,
   type Platform,
   verifyCommands,
 } from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
-  'Hermitbox runs sandboxes on Linux machines you own, installed with one command as an ordinary user. Each sandbox runs commands, keeps files, sleeps when idle, wakes on the next call, and supports snapshots and forks. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
+  'Hermitbox runs sandboxes on Linux machines you own, installed with one command as an ordinary user. Each sandbox runs commands and keeps files; it can sleep when idle, wakes on the next command, connection or API call, and can be snapshotted and forked. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
 
 export function llmsIndex() {
   return `# Hermitbox
@@ -32,14 +33,15 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 
 ## Site
 
-- [Front page](${site}/): what Hermitbox is and the three ways to install it
+- [Front page](${site}/): what Hermitbox is, and the install line, the prompt and the agent targets
 - [Use with your agent](${site}/agents/): the prompt and each agent's own install step (Claude, Cursor, VS Code, Codex, ChatGPT)
-- [Hermitbox Desktop](${site}/download/): the desktop app for Linux, macOS and Windows, from dl.hbx.sh
+- [Hermitbox Desktop](${site}/download/): the desktop app for Linux, macOS and Windows, from dl.hbx.sh ([its manifest](${manifestUrl}) lists the current version and files)
 - [Everything on this site as one file](${site}/llms-full.txt)
 
 ## Docs
 
 - [Documentation index for agents](${docsUrl}/llms.txt): every docs page, with Markdown twins
+- [Connect your agent](${docsPages.agents}): the same steps for each agent, in the docs
 - [MCP](${docsPages.mcp}): the tools \`hermitbox mcp\` offers and its transports
 
 ## Optional
@@ -76,7 +78,7 @@ Source: ${site}. Docs: ${docsUrl} (their own llms.txt is ${docsUrl}/llms.txt).
 ${installLine}
 \`\`\`
 
-Run it as your own user on Linux (x86_64 or aarch64). No root, no Docker. It asks nothing, installs and starts Hermitbox, and prints its API URL and key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
+Run it as your own user on Linux (x86_64 or aarch64). No root, no Docker. It asks nothing, installs and starts Hermitbox, and prints its API URL and, on the first install, its key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
 
 ## The prompt for your agent
 
@@ -94,11 +96,11 @@ ${agents.map(agentMarkdown).join('\n\n')}
 
 ## Hermitbox Desktop
 
-The desktop app runs Hermitbox on your own computer: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Downloads come from dl.hbx.sh; the page ${site}/download/ lists what is published. Files the page offers:
+The desktop app installs and runs Hermitbox on your own computer, as your own user: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent. Downloads come from dl.hbx.sh: ${manifestUrl} lists the current version and its files, and ${site}/download/ links them. Each published file is one of:
 
 ${platforms}
 
-The macOS and Windows builds are self-signed: not notarised by Apple and not signed with a certificate Windows trusts. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the desktop release key (${desktopKeyUrl}; each version also carries a copy at ${desktopKeyBeside('<version>')}). The statement names the release, its version, the file's id and its SHA-512. To check a file by hand:
+Neither build is signed by Apple or Microsoft: the macOS build is signed ad hoc and not notarised, and the Windows build carries a self-signed certificate Windows doesn't trust. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the desktop release key (${desktopKeyUrl}; each version also carries a copy at ${desktopKeyBeside('<version>')}). The statement names the release, its version, the file's id and its SHA-512. To check a file by hand:
 
 \`\`\`sh
 ${verifyCommands}

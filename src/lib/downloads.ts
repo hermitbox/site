@@ -94,14 +94,6 @@ export const files = [
     cpu: 'x86_64',
     main: true,
   },
-  {
-    id: 'windows-x86_64-msi',
-    platform: 'windows',
-    label: '.msi',
-    arch: 'x64',
-    cpu: 'x86_64',
-    main: false,
-  },
 ] as const
 
 export type PublishedFile = {

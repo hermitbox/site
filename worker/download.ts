@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Fills the built download page with the files dl.hbx.sh has published. Only files the manifest
- * lists, on dl.hbx.sh, get a link; everything else keeps the built "not published yet" state. */
+ * lists, on dl.hbx.sh, get a link; everything else keeps the built "not published" state. */
 import {
   type Manifest,
   manifestUrl,
