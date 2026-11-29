@@ -26,15 +26,23 @@ export default {
       return Response.redirect(url.toString(), 301)
     }
     let answer = await env.ASSETS.fetch(request)
-    if (url.pathname === '/download/' && answer.ok) answer = fillDownloads(answer, await readManifest())
+    if (url.pathname === '/download/' && answer.ok)
+      answer = fillDownloads(answer, await readManifest())
     const headers = new Headers(answer.headers)
-    for (const [name, value] of Object.entries(security)) headers.set(name, value)
+    for (const [name, value] of Object.entries(security))
+      headers.set(name, value)
     if (url.pathname === '/download/') {
       headers.set('Cache-Control', 'public, max-age=60')
       headers.delete('ETag')
     }
-    if (url.pathname.endsWith('.txt')) headers.set('Content-Type', 'text/plain; charset=utf-8')
-    if (url.hostname !== productionHost) headers.set('X-Robots-Tag', 'noindex, nofollow')
-    return new Response(answer.body, { status: answer.status, statusText: answer.statusText, headers })
+    if (url.pathname.endsWith('.txt'))
+      headers.set('Content-Type', 'text/plain; charset=utf-8')
+    if (url.hostname !== productionHost)
+      headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return new Response(answer.body, {
+      status: answer.status,
+      statusText: answer.statusText,
+      headers,
+    })
   },
 } satisfies ExportedHandler<Env>

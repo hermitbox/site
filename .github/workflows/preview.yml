@@ -1,6 +1,7 @@
 name: Preview
 
-# Each pull request from this repository gets a preview version of hermitbox-site at
+# Each pull request from this repository runs bun run check (Biome, tests, typecheck, the build and
+# its checks) and gets a preview version of hermitbox-site at
 # pr-<n>-site.priv.hbx.sh and <commit>-site.priv.hbx.sh, linked in one comment on it. Uploading a
 # version never changes production. Fork pull requests get none: they have no secrets.
 on:
@@ -37,17 +38,13 @@ jobs:
           else
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.token.outputs.ready == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: steps.token.outputs.ready == 'true'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.4
-      - if: steps.token.outputs.ready == 'true'
-        run: bun install --frozen-lockfile
-      - if: steps.token.outputs.ready == 'true'
-        run: bun run check
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run check
       - if: steps.token.outputs.ready == 'true'
         run: scripts/preview.sh site .

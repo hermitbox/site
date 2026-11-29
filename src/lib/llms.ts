@@ -2,8 +2,21 @@
 /** The site as Markdown for agents: llms.txt (the index, after llmstxt.org) and llms-full.txt (every
  * page's content). Built from the same data as the pages. Not for the product docs, which publish
  * their own llms.txt at docs.hermitbox.dev. */
-import { agentMarkdown, agents, docsUrl, installLine, prompt, repoUrl } from './agents'
-import { desktopKeyBeside, desktopKeyUrl, files, type Platform, verifyCommands } from './downloads'
+import {
+  agentMarkdown,
+  agents,
+  docsUrl,
+  installLine,
+  prompt,
+  repoUrl,
+} from './agents'
+import {
+  desktopKeyBeside,
+  desktopKeyUrl,
+  files,
+  type Platform,
+  verifyCommands,
+} from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
@@ -36,9 +49,19 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 }
 
 export function llmsFull() {
-  const names = { linux: 'Linux', macos: 'macOS', windows: 'Windows' } as const satisfies Record<Platform, string>
+  const names = {
+    linux: 'Linux',
+    macos: 'macOS',
+    windows: 'Windows',
+  } as const satisfies Record<Platform, string>
   const platforms = (Object.keys(names) as Platform[])
-    .map((platform) => `- ${names[platform]}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
+    .map(
+      (platform) =>
+        `- ${names[platform]}: ${files
+          .filter((f) => f.platform === platform)
+          .map((f) => `${f.label} (${f.arch})`)
+          .join(', ')}`,
+    )
     .join('\n')
   return `# Hermitbox
 

@@ -2,8 +2,15 @@
 /** The manifest from dl.hbx.sh: what the page accepts, and how the Worker fills the built page. */
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { desktopKeyRawUrl, desktopKeyUrl, files, parseManifest, verifyCommands } from '../src/lib/downloads'
+import {
+  desktopKeyRawUrl,
+  desktopKeyUrl,
+  files,
+  parseManifest,
+  verifyCommands,
+} from '../src/lib/downloads'
 import { llmsFull } from '../src/lib/llms'
+import { buttons } from '../src/lib/machine'
 import { fillDownloads, readManifest } from '../worker/download'
 
 const sha = 'a'.repeat(128)
@@ -12,13 +19,18 @@ const good = {
   url: 'https://dl.hbx.sh/desktop/0.1.0/Hermitbox-0.1.0-x86_64.AppImage',
   bytes: 92_000_000,
   sha512: sha,
-  statement: 'https://dl.hbx.sh/desktop/0.1.0/Hermitbox-0.1.0-x86_64.AppImage.statement',
-  signature: 'https://dl.hbx.sh/desktop/0.1.0/Hermitbox-0.1.0-x86_64.AppImage.statement.sig',
+  statement:
+    'https://dl.hbx.sh/desktop/0.1.0/Hermitbox-0.1.0-x86_64.AppImage.statement',
+  signature:
+    'https://dl.hbx.sh/desktop/0.1.0/Hermitbox-0.1.0-x86_64.AppImage.statement.sig',
 }
 
 describe('parseManifest', () => {
   test('keeps a well-formed file on dl.hbx.sh', () => {
-    expect(parseManifest({ version: '0.1.0', files: [good] })).toEqual({ version: '0.1.0', files: [good] })
+    expect(parseManifest({ version: '0.1.0', files: [good] })).toEqual({
+      version: '0.1.0',
+      files: [good],
+    })
   })
   test('leaves out files off dl.hbx.sh, unknown, repeated or malformed', () => {
     const bad = [
@@ -33,15 +45,24 @@ describe('parseManifest', () => {
       null,
     ]
     expect(parseManifest({ version: '0.1.0', files: bad })).toBeUndefined()
-    expect(parseManifest({ version: '0.1.0', files: [good, good] })?.files).toHaveLength(1)
+    expect(
+      parseManifest({ version: '0.1.0', files: [good, good] })?.files,
+    ).toHaveLength(1)
   })
   test('refuses a manifest without a version or files', () => {
-    for (const value of [null, 'x', {}, { version: 'latest', files: [good] }, { version: '0.1.0', files: {} }])
+    for (const value of [
+      null,
+      'x',
+      {},
+      { version: 'latest', files: [good] },
+      { version: '0.1.0', files: {} },
+    ])
       expect(parseManifest(value)).toBeUndefined()
   })
   test('normalises links so no quote reaches the page', () => {
     const quoted = { ...good, url: 'https://dl.hbx.sh/a"><script>x</script>' }
-    const url = parseManifest({ version: '0.1.0', files: [quoted] })?.files[0]?.url
+    const url = parseManifest({ version: '0.1.0', files: [quoted] })?.files[0]
+      ?.url
     expect(url).not.toContain('"')
     expect(url).not.toContain('<')
   })
@@ -51,13 +72,20 @@ describe('parseManifest', () => {
 })
 
 describe('readManifest', () => {
-  const answer = (body: unknown, status = 200) => (async () => Response.json(body, { status })) as unknown as typeof fetch
+  const answer = (body: unknown, status = 200) =>
+    (async () => Response.json(body, { status })) as unknown as typeof fetch
   test('reads a published manifest', async () => {
-    expect((await readManifest(answer({ version: '0.1.0', files: [good] })))?.files).toHaveLength(1)
+    expect(
+      (await readManifest(answer({ version: '0.1.0', files: [good] })))?.files,
+    ).toHaveLength(1)
   })
   test('is undefined when dl.hbx.sh has nothing or is unreachable', async () => {
     expect(await readManifest(answer({}, 404))).toBeUndefined()
-    expect(await readManifest((async () => { throw new Error('no route') }) as unknown as typeof fetch)).toBeUndefined()
+    expect(
+      await readManifest((async () => {
+        throw new Error('no route')
+      }) as unknown as typeof fetch),
+    ).toBeUndefined()
   })
 })
 
@@ -82,7 +110,10 @@ describe('fillDownloads', () => {
     expect(html).toContain('Download for Linux')
     expect(html).toContain(sha)
     expect(html).toContain('>0.1.0<')
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2)
+    const every = (['linux', 'macos', 'windows'] as const).flatMap((platform) =>
+      buttons(platform),
+    )
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(every.length - 1)
   })
 })
 

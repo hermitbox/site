@@ -12,7 +12,8 @@ export const downloadHost = 'dl.hbx.sh'
 export const desktopKeyFile = 'desktop-release.pem'
 export const desktopKeyUrl = `https://github.com/hermitbox/desktop/blob/main/keys/${desktopKeyFile}`
 export const desktopKeyRawUrl = `https://raw.githubusercontent.com/hermitbox/desktop/main/keys/${desktopKeyFile}`
-export const desktopKeyBeside = (version: string) => `https://${downloadHost}/desktop/${version}/${desktopKeyFile}`
+export const desktopKeyBeside = (version: string) =>
+  `https://${downloadHost}/desktop/${version}/${desktopKeyFile}`
 
 /** Checking a download by hand. A file's statement (`<file>.statement`) is four lines, each ending
  * in a newline: `hermitbox-desktop release`, the version, the file's id and its SHA-512 in hex. Its
@@ -35,16 +36,72 @@ sha512sum <file>`
 export type Platform = 'linux' | 'macos' | 'windows'
 export type FileId = (typeof files)[number]['id']
 
-/** Every file the page has a place for, in the order it shows them. */
+/** Every file the page has a place for, in the order it shows them. `cpu` is the machine it runs on. */
 export const files = [
-  { id: 'linux-x86_64-appimage', platform: 'linux', label: 'AppImage', arch: 'x86_64', main: true },
-  { id: 'linux-aarch64-appimage', platform: 'linux', label: 'AppImage', arch: 'arm64', main: false },
-  { id: 'linux-x86_64-deb', platform: 'linux', label: '.deb', arch: 'x86_64', main: false },
-  { id: 'linux-x86_64-rpm', platform: 'linux', label: '.rpm', arch: 'x86_64', main: false },
-  { id: 'macos-aarch64-dmg', platform: 'macos', label: '.dmg', arch: 'Apple silicon', main: true },
-  { id: 'macos-x86_64-dmg', platform: 'macos', label: '.dmg', arch: 'Intel', main: false },
-  { id: 'windows-x86_64-exe', platform: 'windows', label: 'Installer (.exe)', arch: 'x64', main: true },
-  { id: 'windows-x86_64-msi', platform: 'windows', label: '.msi', arch: 'x64', main: false },
+  {
+    id: 'linux-x86_64-appimage',
+    platform: 'linux',
+    label: 'AppImage',
+    arch: 'x86_64',
+    cpu: 'x86_64',
+    main: true,
+  },
+  {
+    id: 'linux-aarch64-appimage',
+    platform: 'linux',
+    label: 'AppImage',
+    arch: 'arm64',
+    cpu: 'aarch64',
+    main: false,
+  },
+  {
+    id: 'linux-x86_64-deb',
+    platform: 'linux',
+    label: '.deb',
+    arch: 'x86_64',
+    cpu: 'x86_64',
+    main: false,
+  },
+  {
+    id: 'linux-x86_64-rpm',
+    platform: 'linux',
+    label: '.rpm',
+    arch: 'x86_64',
+    cpu: 'x86_64',
+    main: false,
+  },
+  {
+    id: 'macos-aarch64-dmg',
+    platform: 'macos',
+    label: '.dmg',
+    arch: 'Apple silicon',
+    cpu: 'aarch64',
+    main: true,
+  },
+  {
+    id: 'macos-x86_64-dmg',
+    platform: 'macos',
+    label: '.dmg',
+    arch: 'Intel',
+    cpu: 'x86_64',
+    main: false,
+  },
+  {
+    id: 'windows-x86_64-exe',
+    platform: 'windows',
+    label: 'Installer (.exe)',
+    arch: 'x64',
+    cpu: 'x86_64',
+    main: true,
+  },
+  {
+    id: 'windows-x86_64-msi',
+    platform: 'windows',
+    label: '.msi',
+    arch: 'x64',
+    cpu: 'x86_64',
+    main: false,
+  },
 ] as const
 
 export type PublishedFile = {
@@ -62,7 +119,12 @@ const onDownloadHost = (value: unknown): value is string => {
   if (typeof value !== 'string') return false
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname === downloadHost && !url.username && !url.password
+    return (
+      url.protocol === 'https:' &&
+      url.hostname === downloadHost &&
+      !url.username &&
+      !url.password
+    )
   } catch {
     return false
   }
@@ -72,17 +134,34 @@ const onDownloadHost = (value: unknown): value is string => {
  * never links somewhere else; an unusable manifest is `undefined` and the page says nothing is out. */
 export function parseManifest(value: unknown): Manifest | undefined {
   if (!value || typeof value !== 'object') return undefined
-  const { version, files: listed } = value as { version?: unknown; files?: unknown }
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) return undefined
+  const { version, files: listed } = value as {
+    version?: unknown
+    files?: unknown
+  }
+  if (
+    typeof version !== 'string' ||
+    !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)
+  )
+    return undefined
   if (!Array.isArray(listed)) return undefined
   const seen = new Set<string>()
   const published = listed.filter((file): file is PublishedFile => {
     if (!file || typeof file !== 'object') return false
-    const { id, url, bytes, sha512, statement, signature } = file as Record<string, unknown>
+    const { id, url, bytes, sha512, statement, signature } = file as Record<
+      string,
+      unknown
+    >
     if (typeof id !== 'string' || !known.has(id) || seen.has(id)) return false
-    if (!onDownloadHost(url) || !onDownloadHost(statement) || !onDownloadHost(signature)) return false
-    if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0) return false
-    if (typeof sha512 !== 'string' || !/^[0-9a-f]{128}$/.test(sha512)) return false
+    if (
+      !onDownloadHost(url) ||
+      !onDownloadHost(statement) ||
+      !onDownloadHost(signature)
+    )
+      return false
+    if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0)
+      return false
+    if (typeof sha512 !== 'string' || !/^[0-9a-f]{128}$/.test(sha512))
+      return false
     seen.add(id)
     return true
   })
@@ -99,5 +178,7 @@ export function parseManifest(value: unknown): Manifest | undefined {
 }
 
 export function size(bytes: number) {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`
+  return bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.ceil(bytes / 1024)} KB`
 }

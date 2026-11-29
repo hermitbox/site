@@ -1,30 +1,50 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Fills the built download page with the files dl.hbx.sh has published. Only files the manifest
  * lists, on dl.hbx.sh, get a link; everything else keeps the built "not published yet" state. */
-import { type Manifest, manifestUrl, parseManifest, size } from '../src/lib/downloads'
+import {
+  type Manifest,
+  manifestUrl,
+  parseManifest,
+  size,
+} from '../src/lib/downloads'
 
 /** How long a manifest is reused before dl.hbx.sh is asked again. */
 export const manifestSeconds = 300
 
-export async function readManifest(fetcher: typeof fetch = fetch): Promise<Manifest | undefined> {
+export async function readManifest(
+  fetcher: typeof fetch = fetch,
+): Promise<Manifest | undefined> {
   try {
-    const answer = await fetcher(manifestUrl, { cf: { cacheTtl: manifestSeconds, cacheEverything: true } })
+    const answer = await fetcher(manifestUrl, {
+      cf: { cacheTtl: manifestSeconds, cacheEverything: true },
+    })
     return answer.ok ? parseManifest(await answer.json()) : undefined
   } catch {
     return undefined
   }
 }
 
-const escape = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+const escapeHtml = (text: string) =>
+  text.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ] as string,
+  )
 
 export function fillDownloads(page: Response, manifest: Manifest | undefined) {
   if (!manifest) return page
   const published = new Map(manifest.files.map((file) => [file.id, file]))
-  const row = (id: string | null) => (id ? published.get(id as never) : undefined)
+  const row = (id: string | null) =>
+    id ? published.get(id as never) : undefined
   return new HTMLRewriter()
-    .on('[data-dl-state]', { element: (el) => void el.setAttribute('data-dl-state', 'ready') })
-    .on('[data-dl-version]', { element: (el) => void el.setInnerContent(manifest.version) })
+    .on('[data-dl-state]', {
+      element: (el) => void el.setAttribute('data-dl-state', 'ready'),
+    })
+    .on('[data-dl-version]', {
+      element: (el) => void el.setInnerContent(manifest.version),
+    })
     .on('a[data-dl-file]', {
       element(el) {
         const file = row(el.getAttribute('data-dl-file'))
@@ -39,9 +59,10 @@ export function fillDownloads(page: Response, manifest: Manifest | undefined) {
         const file = row(el.getAttribute('data-dl-size'))
         if (!file) return
         const name = new URL(file.url).pathname.split('/').at(-1) ?? 'download'
-        const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
+        const link = (href: string, text: string) =>
+          `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`
         el.setInnerContent(
-          `${link(file.url, size(file.bytes))} · ${link(file.statement, 'statement')} · ${link(file.signature, 'signature')}<br><span class="sha" title="SHA-512 of ${escape(decodeURIComponent(name))}">${file.sha512}</span>`,
+          `${link(file.url, size(file.bytes))} · ${link(file.statement, 'statement')} · ${link(file.signature, 'signature')}<br><span class="sha" title="SHA-512 of ${escapeHtml(decodeURIComponent(name))}">${file.sha512}</span>`,
           { html: true },
         )
       },

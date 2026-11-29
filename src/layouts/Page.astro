@@ -5,7 +5,12 @@ import AgentDialogs from '../components/AgentDialogs.astro'
 import Footer from '../components/Footer.astro'
 import TopNav from '../components/TopNav.astro'
 import '../styles/site.css'
-interface Props { title: string; description: string; path: string }
+
+interface Props {
+  title: string
+  description: string
+  path: string
+}
 const { title, description, path } = Astro.props
 const canonical = new URL(path, 'https://hermitbox.dev').href
 ---

@@ -22,16 +22,31 @@ export const prompt = [
 ].join('\n')
 
 /** `lang` is the command's fence in llms-full.txt: a shell command unless it says otherwise. */
-export type Step = { text: string; command?: string; lang?: 'sh' | 'json'; link?: { label: string; href: string } }
+export type Step = {
+  text: string
+  command?: string
+  lang?: 'sh' | 'json'
+  link?: { label: string; href: string }
+}
 /** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only.
  * `id` is also the agent's anchor on /agents/ and on the docs' agents page. */
-export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string; button?: boolean }
+export type Agent = {
+  id: string
+  name: string
+  lead: string
+  steps: Step[]
+  note?: string
+  button?: boolean
+}
 
 const server = (command: string) => ({ command, args: ['mcp'] })
 const base64 = (text: string) => Buffer.from(text, 'utf8').toString('base64')
 
 /** Cursor resolves `${userHome}` in `command` (cursor.com/docs/context/mcp, read 2026-11-28). */
-export const cursorConfig = JSON.stringify(server('${userHome}/.local/bin/hermitbox'))
+export const cursorConfig = JSON.stringify(
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor's own variable, not a template.
+  server('${userHome}/.local/bin/hermitbox'),
+)
 export const cursorLink = `cursor://anysphere.cursor-deeplink/mcp/install?name=hermitbox&config=${base64(cursorConfig)}`
 
 /** In the fixed order the design system gives: Claude, Cursor, VS Code, Codex, ChatGPT. */
@@ -41,12 +56,17 @@ export const agents: Agent[] = [
     name: 'Claude',
     lead: 'Claude Code adds it with one command.',
     steps: [
-      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      {
+        text: 'Install Hermitbox, if it is not on this machine yet.',
+        command: installLine,
+      },
       {
         text: 'Add the MCP server for your user:',
         command: `claude mcp add --transport stdio --scope user hermitbox -- ${userBinary} mcp`,
       },
-      { text: 'Check it: `claude mcp get hermitbox`. In Claude Desktop, paste the prompt instead.' },
+      {
+        text: 'Check it: `claude mcp get hermitbox`. In Claude Desktop, paste the prompt instead.',
+      },
     ],
     note: 'A one-click Claude Desktop extension is not published yet.',
   },
@@ -55,9 +75,19 @@ export const agents: Agent[] = [
     name: 'Cursor',
     lead: 'Cursor opens its own install dialog from this link.',
     steps: [
-      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
-      { text: 'Open the link and confirm in Cursor.', link: { label: 'Add to Cursor', href: cursorLink } },
-      { text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:', command: cursorConfig, lang: 'json' },
+      {
+        text: 'Install Hermitbox, if it is not on this machine yet.',
+        command: installLine,
+      },
+      {
+        text: 'Open the link and confirm in Cursor.',
+        link: { label: 'Add to Cursor', href: cursorLink },
+      },
+      {
+        text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:',
+        command: cursorConfig,
+        lang: 'json',
+      },
     ],
   },
   {
@@ -65,7 +95,10 @@ export const agents: Agent[] = [
     name: 'VS Code',
     lead: 'VS Code adds it to your user profile with one command.',
     steps: [
-      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
+      {
+        text: 'Install Hermitbox, if it is not on this machine yet.',
+        command: installLine,
+      },
       {
         text: 'Add the MCP server:',
         command: `code --add-mcp "{\\"name\\":\\"hermitbox\\",\\"type\\":\\"stdio\\",\\"command\\":\\"$HOME/.local/bin/hermitbox\\",\\"args\\":[\\"mcp\\"]}"`,
@@ -79,31 +112,51 @@ export const agents: Agent[] = [
     name: 'Codex',
     lead: 'Codex adds it with one command.',
     steps: [
-      { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
-      { text: 'Add the MCP server:', command: `codex mcp add hermitbox -- ${userBinary} mcp` },
-      { text: 'It lands in `~/.codex/config.toml` as `[mcp_servers.hermitbox]`.' },
+      {
+        text: 'Install Hermitbox, if it is not on this machine yet.',
+        command: installLine,
+      },
+      {
+        text: 'Add the MCP server:',
+        command: `codex mcp add hermitbox -- ${userBinary} mcp`,
+      },
+      {
+        text: 'It lands in `~/.codex/config.toml` as `[mcp_servers.hermitbox]`.',
+      },
     ],
   },
   {
     id: 'chatgpt',
     name: 'ChatGPT',
     lead: 'ChatGPT on the web connects to a public MCP server over HTTPS. Hermitbox’s MCP server listens on your machine, so there is nothing for ChatGPT to add.',
-    steps: [{ text: 'Give the prompt to an agent that runs on your machine, or use Codex.' }],
+    steps: [
+      {
+        text: 'Give the prompt to an agent that runs on your machine, or use Codex.',
+      },
+    ],
     button: false,
   },
-
 ]
 
 /** One agent's steps as Markdown, for /agents/ in llms-full.txt. */
 export function agentMarkdown(agent: Agent) {
   const lines = [`### ${agent.name}`, '', agent.lead, '']
   agent.steps.forEach((step, i) => {
-    lines.push(`${i + 1}. ${step.text}${step.link ? ` [${step.link.label}](${step.link.href})` : ''}`)
-    if (step.command) lines.push('', `   \`\`\`${step.lang ?? 'sh'}`, `   ${step.command}`, '   ```')
+    lines.push(
+      `${i + 1}. ${step.text}${step.link ? ` [${step.link.label}](${step.link.href})` : ''}`,
+    )
+    if (step.command)
+      lines.push(
+        '',
+        `   \`\`\`${step.lang ?? 'sh'}`,
+        `   ${step.command}`,
+        '   ```',
+      )
   })
   if (agent.note) lines.push('', agent.note)
   return lines.join('\n')
 }
 
 export const rootNote = `Installed as root? Use \`${rootBinary}\` instead of \`${userBinary}\`. No key goes in any config: \`hermitbox mcp\` reads the credentials the installer saved.`
-export const platformLine = 'Linux (x86_64 or aarch64), as your own user. No root, no Docker.'
+export const platformLine =
+  'Linux (x86_64 or aarch64), as your own user. No root, no Docker.'
