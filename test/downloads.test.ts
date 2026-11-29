@@ -117,6 +117,14 @@ describe('fillDownloads', () => {
   })
 })
 
+test('the version shown comes from the manifest, never a typed number', async () => {
+  const built = readFileSync('dist/download/index.html', 'utf8')
+  const manifest = parseManifest({ version: '0.1.2', files: [good] })
+  const html = await fillDownloads(new Response(built), manifest).text()
+  expect(html).toContain('>0.1.2<')
+  expect(built).not.toMatch(/\b0\.1\.[0-9]+\b/)
+})
+
 describe('the desktop release key', () => {
   test('the download page and llms-full.txt point at the desktop key, never the daemon key', () => {
     const page = readFileSync('dist/download/index.html', 'utf8')

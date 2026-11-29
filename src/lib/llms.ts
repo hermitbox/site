@@ -5,6 +5,7 @@
 import {
   agentMarkdown,
   agents,
+  docsPages,
   docsUrl,
   installLine,
   prompt,
@@ -39,7 +40,7 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 ## Docs
 
 - [Documentation index for agents](${docsUrl}/llms.txt): every docs page, with Markdown twins
-- [MCP](${docsUrl}/mcp/): the tools \`hermitbox mcp\` offers and its transports
+- [MCP](${docsPages.mcp}): the tools \`hermitbox mcp\` offers and its transports
 
 ## Optional
 

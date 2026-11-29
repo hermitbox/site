@@ -4,7 +4,7 @@
 import AgentPanel from '../components/AgentPanel.astro'
 import AgentSteps from '../components/AgentSteps.astro'
 import Page from '../layouts/Page.astro'
-import { agents, docsUrl, prompt, rootNote } from '../lib/agents'
+import { agents, docsPages, docsUrl, prompt, rootNote } from '../lib/agents'
 import { art } from '../lib/art'
 ---
 <Page title="Use Hermitbox with your agent" description="Connect Claude, Cursor, VS Code or Codex to Hermitbox through hermitbox mcp, or hand your agent one prompt." path="/agents/">
@@ -25,6 +25,6 @@ import { art } from '../lib/art'
         <section id={agent.id} aria-labelledby={`${agent.id}-h`}><h3 id={`${agent.id}-h`}>{agent.name}</h3><AgentSteps agent={agent} root={false} /></section>
       ))}
     </div>
-    <div class="prose"><p>The tools the server offers, its HTTP transport and its limits are in the docs: <a href={`${docsUrl}/mcp/`}>MCP</a>. Agents can read the whole of the docs from <a href={`${docsUrl}/llms.txt`}>llms.txt</a>.</p></div>
+    <div class="prose"><p>The tools the server offers, its HTTP transport and its limits are in the docs: <a href={docsPages.mcp}>MCP</a>. Agents can read the whole of the docs from <a href={`${docsUrl}/llms.txt`}>llms.txt</a>.</p></div>
   </div></section>
 </Page>

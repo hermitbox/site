@@ -5,6 +5,14 @@
 
 export const installLine = 'curl -fsSL https://hbx.sh | sh'
 export const docsUrl = 'https://docs.hermitbox.dev'
+/** Pages of docs.hermitbox.dev the site links to, by route. scripts/check-docs-links.ts fetches
+ * every docs address in the built site, so a moved page fails the build. */
+export const docsPages = {
+  cli: `${docsUrl}/get-started/cli/`,
+  mcp: `${docsUrl}/reference/mcp/`,
+  typescript: `${docsUrl}/sdk/typescript/`,
+  python: `${docsUrl}/sdk/python/`,
+} as const
 export const repoUrl = 'https://github.com/hermitbox/hermitbox'
 
 /** The ordinary-user preset installs the CLI here; a root install puts it in /usr/local/bin. */
@@ -29,9 +37,10 @@ export type Step = {
   link?: { label: string; href: string }
 }
 /** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only.
- * `id` is also the agent's anchor on /agents/ and on the docs' agents page. */
+ * `id` is also the agent's anchor on /agents/; `docs` is its own page in the docs. */
 export type Agent = {
   id: string
+  docs: string
   name: string
   lead: string
   steps: Step[]
@@ -53,6 +62,7 @@ export const cursorLink = `cursor://anysphere.cursor-deeplink/mcp/install?name=h
 export const agents: Agent[] = [
   {
     id: 'claude',
+    docs: `${docsUrl}/integrations/claude/`,
     name: 'Claude',
     lead: 'Claude Code adds it with one command.',
     steps: [
@@ -72,6 +82,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'cursor',
+    docs: `${docsUrl}/integrations/cursor/`,
     name: 'Cursor',
     lead: 'Cursor opens its own install dialog from this link.',
     steps: [
@@ -92,6 +103,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'vs-code',
+    docs: `${docsUrl}/integrations/vscode/`,
     name: 'VS Code',
     lead: 'VS Code adds it to your user profile with one command.',
     steps: [
@@ -109,6 +121,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'codex',
+    docs: `${docsUrl}/integrations/codex/`,
     name: 'Codex',
     lead: 'Codex adds it with one command.',
     steps: [
@@ -127,6 +140,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'chatgpt',
+    docs: `${docsUrl}/integrations/chatgpt/`,
     name: 'ChatGPT',
     lead: 'ChatGPT on the web connects to a public MCP server over HTTPS. Hermitbox’s MCP server listens on your machine, so there is nothing for ChatGPT to add.',
     steps: [
