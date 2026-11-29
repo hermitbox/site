@@ -6,17 +6,51 @@ import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
 import { docsUrl, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
+
 const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
 const features = [
-  { art: art['feat-terminal'], title: 'Commands', text: 'Run a command and get the result, or stream it as it runs.', code: 'box.run() · box.stream()' },
-  { art: art['feat-files'], title: 'Files', text: 'Read and write files that stay with the box under /data.', code: 'box.read() · box.write()' },
-  { art: art['feat-git'], title: 'Git', text: 'Clone, branch, commit and push inside the box.', code: 'box.git.clone()' },
-  { art: art['feat-ports'], title: 'Ports', text: 'Publish a port and get a URL for it.', code: 'box.expose(port)' },
-  { art: art['feat-webhooks'], title: 'Webhooks', text: 'Get a signed call on every state change.', code: 'hb.webhook()' },
-  { art: art['feat-idle-policy'], title: 'Idle policy', text: 'Keep a box awake, or let it sleep after a quiet spell.', code: 'box.keepAlive() · box.setIdle()' },
+  {
+    art: art['feat-terminal'],
+    title: 'Commands',
+    text: 'Run a command and get the result, or stream it as it runs.',
+    code: 'box.run() · box.stream()',
+  },
+  {
+    art: art['feat-files'],
+    title: 'Files',
+    text: 'Read and write files that stay with the box under /data.',
+    code: 'box.read() · box.write()',
+  },
+  {
+    art: art['feat-git'],
+    title: 'Git',
+    text: 'Clone, branch, commit and push inside the box.',
+    code: 'box.git.clone()',
+  },
+  {
+    art: art['feat-ports'],
+    title: 'Ports',
+    text: 'Publish a port and get a URL for it.',
+    code: 'box.expose(port)',
+  },
+  {
+    art: art['feat-webhooks'],
+    title: 'Webhooks',
+    text: 'Get a signed call on every state change.',
+    code: 'hb.webhook()',
+  },
+  {
+    art: art['feat-idle-policy'],
+    title: 'Idle policy',
+    text: 'Keep a box awake, or let it sleep after a quiet spell.',
+    code: 'box.keepAlive() · box.setIdle()',
+  },
 ]
 const ascii = Array.from({ length: 16 }, (_, row) =>
-  Array.from({ length: 40 }, (_, col) => ['~~~   ', '-     ', '  ~ ~ ', '   .  ', ' ~~   '][(row * 7 + col * 3) % 5]).join(''),
+  Array.from(
+    { length: 40 },
+    (_, col) => ['~~~   ', '-     ', '  ~ ~ ', '   .  ', ' ~~   '][(row * 7 + col * 3) % 5],
+  ).join(''),
 ).join('\n')
 ---
 <Page title="Hermitbox: sandboxes on machines you own" description="Hermitbox runs sandboxes for your agents and code on Linux machines you own. One command installs it, as an ordinary user." path="/">

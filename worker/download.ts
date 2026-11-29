@@ -16,7 +16,10 @@ export async function readManifest(fetcher: typeof fetch = fetch): Promise<Manif
 }
 
 const escape = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+  text.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
+  )
 
 export function fillDownloads(page: Response, manifest: Manifest | undefined) {
   if (!manifest) return page

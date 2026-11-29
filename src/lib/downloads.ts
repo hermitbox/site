@@ -12,7 +12,8 @@ export const downloadHost = 'dl.hbx.sh'
 export const desktopKeyFile = 'desktop-release.pem'
 export const desktopKeyUrl = `https://github.com/hermitbox/desktop/blob/main/keys/${desktopKeyFile}`
 export const desktopKeyRawUrl = `https://raw.githubusercontent.com/hermitbox/desktop/main/keys/${desktopKeyFile}`
-export const desktopKeyBeside = (version: string) => `https://${downloadHost}/desktop/${version}/${desktopKeyFile}`
+export const desktopKeyBeside = (version: string) =>
+  `https://${downloadHost}/desktop/${version}/${desktopKeyFile}`
 
 /** Checking a download by hand. A file's statement (`<file>.statement`) is four lines, each ending
  * in a newline: `hermitbox-desktop release`, the version, the file's id and its SHA-512 in hex. Its

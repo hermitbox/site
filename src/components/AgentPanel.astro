@@ -4,7 +4,10 @@
  * and the one-click targets, which open each agent's dialog (AgentDialogs) or, without script, /agents/. */
 import { agents, docsUrl, installLine, platformLine, prompt, promptLabel } from '../lib/agents'
 import { art } from '../lib/art'
-interface Props { variant?: 'hero' | 'compact' }
+
+interface Props {
+  variant?: 'hero' | 'compact'
+}
 const { variant } = Astro.props
 ---
 <div class:list={['hb-agent', variant && `hb-agent--${variant}`]}>

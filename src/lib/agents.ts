@@ -22,7 +22,12 @@ export const prompt = [
 ].join('\n')
 
 /** `lang` is the command's fence in llms-full.txt: a shell command unless it says otherwise. */
-export type Step = { text: string; command?: string; lang?: 'sh' | 'json'; link?: { label: string; href: string } }
+export type Step = {
+  text: string
+  command?: string
+  lang?: 'sh' | 'json'
+  link?: { label: string; href: string }
+}
 /** `button` is false where no one-step install exists yet: the agent keeps its section on /agents/ only.
  * `id` is also the agent's anchor on /agents/ and on the docs' agents page. */
 export type Agent = { id: string; name: string; lead: string; steps: Step[]; note?: string; button?: boolean }
@@ -57,7 +62,11 @@ export const agents: Agent[] = [
     steps: [
       { text: 'Install Hermitbox, if it is not on this machine yet.', command: installLine },
       { text: 'Open the link and confirm in Cursor.', link: { label: 'Add to Cursor', href: cursorLink } },
-      { text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:', command: cursorConfig, lang: 'json' },
+      {
+        text: 'Or put this server in `~/.cursor/mcp.json` under `mcpServers.hermitbox`:',
+        command: cursorConfig,
+        lang: 'json',
+      },
     ],
   },
   {
@@ -91,7 +100,6 @@ export const agents: Agent[] = [
     steps: [{ text: 'Give the prompt to an agent that runs on your machine, or use Codex.' }],
     button: false,
   },
-
 ]
 
 /** One agent's steps as Markdown, for /agents/ in llms-full.txt. */

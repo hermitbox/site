@@ -36,9 +36,18 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 }
 
 export function llmsFull() {
-  const names = { linux: 'Linux', macos: 'macOS', windows: 'Windows' } as const satisfies Record<Platform, string>
+  const names = { linux: 'Linux', macos: 'macOS', windows: 'Windows' } as const satisfies Record<
+    Platform,
+    string
+  >
   const platforms = (Object.keys(names) as Platform[])
-    .map((platform) => `- ${names[platform]}: ${files.filter((f) => f.platform === platform).map((f) => `${f.label} (${f.arch})`).join(', ')}`)
+    .map(
+      (platform) =>
+        `- ${names[platform]}: ${files
+          .filter((f) => f.platform === platform)
+          .map((f) => `${f.label} (${f.arch})`)
+          .join(', ')}`,
+    )
     .join('\n')
   return `# Hermitbox
 

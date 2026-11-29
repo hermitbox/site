@@ -36,7 +36,13 @@ describe('parseManifest', () => {
     expect(parseManifest({ version: '0.1.0', files: [good, good] })?.files).toHaveLength(1)
   })
   test('refuses a manifest without a version or files', () => {
-    for (const value of [null, 'x', {}, { version: 'latest', files: [good] }, { version: '0.1.0', files: {} }])
+    for (const value of [
+      null,
+      'x',
+      {},
+      { version: 'latest', files: [good] },
+      { version: '0.1.0', files: {} },
+    ])
       expect(parseManifest(value)).toBeUndefined()
   })
   test('normalises links so no quote reaches the page', () => {
@@ -51,13 +57,18 @@ describe('parseManifest', () => {
 })
 
 describe('readManifest', () => {
-  const answer = (body: unknown, status = 200) => (async () => Response.json(body, { status })) as unknown as typeof fetch
+  const answer = (body: unknown, status = 200) =>
+    (async () => Response.json(body, { status })) as unknown as typeof fetch
   test('reads a published manifest', async () => {
     expect((await readManifest(answer({ version: '0.1.0', files: [good] })))?.files).toHaveLength(1)
   })
   test('is undefined when dl.hbx.sh has nothing or is unreachable', async () => {
     expect(await readManifest(answer({}, 404))).toBeUndefined()
-    expect(await readManifest((async () => { throw new Error('no route') }) as unknown as typeof fetch)).toBeUndefined()
+    expect(
+      await readManifest((async () => {
+        throw new Error('no route')
+      }) as unknown as typeof fetch),
+    ).toBeUndefined()
   })
 })
 
