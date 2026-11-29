@@ -1,0 +1,15 @@
+# Licences of what can't carry its own lines. Everything is AGPL-3.0-only (LICENSE.md) but
+# Hermitbox's own logo, mascot and brand artwork, which are all rights reserved.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The Hermitbox Authors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+[[annotations]]
+path = "public/favicon.svg"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The Hermitbox Authors"
+SPDX-License-Identifier = "LicenseRef-Hermitbox-Brand"
