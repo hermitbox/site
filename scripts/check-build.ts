@@ -42,6 +42,16 @@ for (const page of pages) {
   ])
     if (!html.includes(needle)) failures.push(`${page} lacks ${needle}`)
 }
+// Downloads are dl.hbx.sh's own page; the site keeps no copy and never links one of its own.
+const ownDownload = /href="\/download|hermitbox\.dev\/download/
+for (const file of [
+  ...pages,
+  ...walk('dist').filter((file) => file.endsWith('.txt')),
+])
+  if (ownDownload.test(readFileSync(file, 'utf8')))
+    failures.push(`${file} links /download/; link https://dl.hbx.sh instead`)
+if (walk('dist').some((file) => file.startsWith(join('dist', 'download'))))
+  failures.push('dist/download/ exists; the site has no download page')
 for (const file of [
   'dist/llms.txt',
   'dist/llms-full.txt',

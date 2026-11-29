@@ -15,6 +15,9 @@ export const docsPages = {
   python: `${docsUrl}/sdk/python/`,
 } as const
 export const repoUrl = 'https://github.com/hermitbox/hermitbox'
+/** Hermitbox Desktop's one download page: its version, its files and their SHA-512s. The site
+ * keeps no copy of it. */
+export const downloadUrl = 'https://dl.hbx.sh'
 
 /** The ordinary-user preset installs the CLI here; a root install puts it in /usr/local/bin. */
 export const userBinary = '~/.local/bin/hermitbox'

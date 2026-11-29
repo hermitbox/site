@@ -7,18 +7,11 @@ import {
   agents,
   docsPages,
   docsUrl,
+  downloadUrl,
   installLine,
   prompt,
   repoUrl,
 } from './agents'
-import {
-  desktopKeyBeside,
-  desktopKeyUrl,
-  files,
-  manifestUrl,
-  type Platform,
-  verifyCommands,
-} from './downloads'
 
 const site = 'https://hermitbox.dev'
 const summary =
@@ -35,7 +28,7 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 
 - [Front page](${site}/): what Hermitbox is, and the install line, the prompt and the agent targets
 - [Use with your agent](${site}/agents/): the prompt and each agent's own install step (Claude, Cursor, VS Code, Codex, ChatGPT)
-- [Hermitbox Desktop](${site}/download/): the desktop app for Linux, macOS and Windows, from dl.hbx.sh ([its manifest](${manifestUrl}) lists the current version and files)
+- [Hermitbox Desktop](${downloadUrl}): the desktop app for Linux, macOS and Windows, with each file's SHA-512
 - [Everything on this site as one file](${site}/llms-full.txt)
 
 ## Docs
@@ -52,20 +45,6 @@ Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no ro
 }
 
 export function llmsFull() {
-  const names = {
-    linux: 'Linux',
-    macos: 'macOS',
-    windows: 'Windows',
-  } as const satisfies Record<Platform, string>
-  const platforms = (Object.keys(names) as Platform[])
-    .map(
-      (platform) =>
-        `- ${names[platform]}: ${files
-          .filter((f) => f.platform === platform)
-          .map((f) => `${f.label} (${f.arch})`)
-          .join(', ')}`,
-    )
-    .join('\n')
   return `# Hermitbox
 
 > ${summary}
@@ -96,15 +75,7 @@ ${agents.map(agentMarkdown).join('\n\n')}
 
 ## Hermitbox Desktop
 
-The desktop app installs and runs Hermitbox on your own computer, as your own user: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent. Downloads come from dl.hbx.sh: ${manifestUrl} lists the current version and its files, and ${site}/download/ links them. Each published file is one of:
-
-${platforms}
-
-Neither build is signed by Apple or Microsoft: the macOS build is signed ad hoc and not notarised, and the Windows build carries a self-signed certificate Windows doesn't trust. On macOS, open it once from System Settings, Privacy & Security, "Open Anyway". On Windows, SmartScreen's "More info", then "Run anyway". Each published file has a SHA-512 and an ML-DSA-65 statement signed with the desktop release key (${desktopKeyUrl}; each version also carries a copy at ${desktopKeyBeside('<version>')}). The statement names the release, its version, the file's id and its SHA-512. To check a file by hand:
-
-\`\`\`sh
-${verifyCommands}
-\`\`\`
+The desktop app installs and runs Hermitbox on your own computer, as your own user: natively on Linux, in a small Linux VM on macOS, and in its own WSL2 distribution on Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent. Download it from ${downloadUrl}, which lists the current version and each file with its SHA-512, and says how to check a download.
 
 ## Licence
 

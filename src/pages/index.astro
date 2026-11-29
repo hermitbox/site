@@ -5,7 +5,7 @@
  * newest release (worker/release.ts). */
 import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
-import { docsUrl, installLine, repoUrl } from '../lib/agents'
+import { docsUrl, downloadUrl, installLine, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
 
 const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
@@ -65,7 +65,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
       <h1>A box for every <b>agent</b></h1>
       <p class="lead">Hermitbox runs sandboxes for your agents on Linux machines you own: a laptop, a server, or a fleet.</p>
       <AgentPanel variant="hero" />
-      <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href="/download/">Desktop app</a></div>
+      <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href={downloadUrl}>Desktop app</a></div>
     </div></div>
   </section>
 
@@ -162,7 +162,7 @@ box.<span class="f">delete</span>()</code></pre>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in paperrow">
-      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Sandboxes on your own computer</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent.</p><p>Get it from the <a href="/download/">download page</a>, with each file’s SHA-512 and signed statement. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
+      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Sandboxes on your own computer</h2><p>Hermitbox Desktop runs Hermitbox on Linux, macOS and Windows. Its window shows every sandbox live, creates new ones, opens shells and previews, and connects your agent.</p><p>Download it from <a href={downloadUrl}>dl.hbx.sh</a>, with each file’s SHA-512. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
       <div class="prose"><h2>Adapts to your host</h2><p>Hermitbox installs with one command that asks nothing. It starts as an ordinary user, without root or Docker. It turns on containers when Docker or Podman runs on the host, and virtual machines on x86_64 when KVM is open to it. Whatever the host lacks stays off on that host, and <code>hermitbox doctor</code> says why.</p><p>Open source under AGPL-3.0-only; the SDKs and integrations are Apache-2.0. <a href={repoUrl}>The code is on GitHub.</a><span data-hb-release hidden> The newest release is <a data-hb-release-link href={`${repoUrl}/releases/latest`}>on GitHub</a>.</span></p></div>
     </div>
   </section>
