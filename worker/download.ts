@@ -10,6 +10,9 @@ import {
 
 /** How long a manifest is reused before dl.hbx.sh is asked again. */
 export const manifestSeconds = 300
+/** How long the download page waits for dl.hbx.sh, headers and body together, before it is served
+ * in its built state. */
+export const manifestDeadlineMs = 3000
 
 export async function readManifest(
   fetcher: typeof fetch = fetch,
@@ -17,6 +20,7 @@ export async function readManifest(
   try {
     const answer = await fetcher(manifestUrl, {
       cf: { cacheTtl: manifestSeconds, cacheEverything: true },
+      signal: AbortSignal.timeout(manifestDeadlineMs),
     })
     return answer.ok ? parseManifest(await answer.json()) : undefined
   } catch {

@@ -3,7 +3,12 @@
  * fills the built page. */
 import { describe, expect, test } from 'bun:test'
 import { repoUrl } from '../src/lib/agents'
-import { fillRelease, parseRelease, readRelease } from '../worker/release'
+import {
+  fillRelease,
+  parseRelease,
+  readRelease,
+  releaseDeadlineMs,
+} from '../worker/release'
 
 const good = {
   tag_name: 'v0.2.1',
@@ -45,6 +50,19 @@ test('readRelease answers nothing when GitHub fails or refuses', async () => {
   expect(await readRelease(refuse)).toBeUndefined()
   expect(await readRelease(fail)).toBeUndefined()
   expect(await readRelease(answer)).toEqual(parseRelease(good))
+})
+
+test('readRelease gives up on a GitHub that stalls, by its deadline', async () => {
+  // Answers only when the request's signal aborts, as a stalled connection would.
+  const stalled = ((_url: string, init?: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    })) as typeof fetch
+  const started = Date.now()
+  expect(await readRelease(stalled)).toBeUndefined()
+  const waited = Date.now() - started
+  expect(waited).toBeGreaterThanOrEqual(releaseDeadlineMs - 50)
+  expect(waited).toBeLessThan(releaseDeadlineMs + 1000)
 })
 
 describe('fillRelease', () => {

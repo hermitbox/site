@@ -8,6 +8,9 @@ export const releaseApi =
   'https://api.github.com/repos/hermitbox/hermitbox/releases/latest'
 /** How long an answer is reused before GitHub is asked again. */
 export const releaseSeconds = 300
+/** How long the front page waits for GitHub, headers and body together, before it is served
+ * without the release line. */
+export const releaseDeadlineMs = 1500
 
 export type Release = { tag: string; url: string }
 
@@ -39,6 +42,7 @@ export async function readRelease(
         'User-Agent': 'hermitbox.dev',
       },
       cf: { cacheTtl: releaseSeconds, cacheEverything: true },
+      signal: AbortSignal.timeout(releaseDeadlineMs),
     })
     return answer.ok ? parseRelease(await answer.json()) : undefined
   } catch {
