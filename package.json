@@ -7,7 +7,7 @@
   "scripts": {
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
-    "check": "biome ci . && bun test && tsc --noEmit -p tsconfig.json && bun run build && bun scripts/check-build.ts",
+    "check": "biome ci . && tsc --noEmit -p tsconfig.json && bun run build && bun scripts/check-build.ts && bun test",
     "deploy": "sh scripts/deploy.sh",
     "lint": "biome check ."
   },
