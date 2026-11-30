@@ -104,7 +104,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="in codegrid">
       <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
         <div class="steps">
-          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code>. It prints an API URL and, on the first install, a key.</p></div></div>
+          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code>. It asks nothing.</p></div></div>
           <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
           <div class="step"><div class="n">03</div><div><h3>Run and delete it</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
         </div></div>
@@ -112,11 +112,8 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
         <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">hello.ts</span></div>
 <pre data-pane="ts"><code><span class="k">import</span> {'{'} Hermitbox {'}'} <span class="k">from</span> <span class="s">'hermitbox'</span>
 
-<span class="c">// Connect with the URL and key the installer printed.</span>
-<span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>({'{'}
-  url: process.env.HERMITBOX_API_URL!,
-  key: process.env.HERMITBOX_API_KEY!,
-{'}'})
+<span class="c">// Finds this machine's Hermitbox by itself.</span>
+<span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>()
 
 <span class="c">// Create a sandbox on the host's default tier.</span>
 <span class="k">const</span> box = <span class="k">await</span> hb.<span class="f">sandbox</span>()
@@ -127,15 +124,10 @@ console.<span class="f">log</span>(result.stdout) <span class="c">// hello</span
 
 <span class="c">// Delete it when you're done.</span>
 <span class="k">await</span> box.<span class="f">delete</span>()</code></pre>
-<pre data-pane="py" hidden><code><span class="k">import</span> os
+<pre data-pane="py" hidden><code><span class="k">from</span> hermitbox <span class="k">import</span> Hermitbox
 
-<span class="k">from</span> hermitbox <span class="k">import</span> Hermitbox
-
-<span class="c"># Connect with the URL and key the installer printed.</span>
-hb = <span class="f">Hermitbox</span>(
-    url=os.environ[<span class="s">'HERMITBOX_API_URL'</span>],
-    key=os.environ[<span class="s">'HERMITBOX_API_KEY'</span>],
-)
+<span class="c"># Finds this machine's Hermitbox by itself.</span>
+hb = <span class="f">Hermitbox</span>()
 
 <span class="c"># Create a sandbox on the host's default tier.</span>
 box = hb.<span class="f">sandbox</span>()
