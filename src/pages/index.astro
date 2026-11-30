@@ -8,6 +8,26 @@ import Page from '../layouts/Page.astro'
 import { docsUrl, downloadUrl, installLine, repoUrl } from '../lib/agents'
 import { art } from '../lib/art'
 
+// On a phone the copy fills the sky, so the beach runs on below it: a strip of water and sand with
+// the crab in it, between the words and the install panel (site.css sizes both). The sky reaches
+// well below the words so they stay on its dark part, and the sun, which would sit on the
+// headline, stays off the screen.
+const narrowBeach = {
+  sky: '0.72',
+  shore: '0.8',
+  sun: '1.2',
+  clouds: '4',
+  cloudClear: '0,0.14,1,0.55',
+  keepOut: '',
+  fadeRows: '16',
+}
+// The close on a phone: the panel fills the width, so the sand and its crab go below it.
+const narrowClose = {
+  sky: '0.7',
+  shore: '0.86',
+  sun: '1.2',
+  cloudClear: '0,0,1,0.4',
+}
 const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
 const features = [
   {
@@ -57,13 +77,15 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   ).join(''),
 ).join('\n')
 ---
-<Page title="Hermitbox: sandboxes on machines you own" description="Hermitbox runs sandboxes for your agents and code on Linux machines you own. One command installs it, as an ordinary user." path="/">
+<Page surface title="Hermitbox: sandboxes on machines you own" description="Hermitbox runs sandboxes for your agents and code on Linux machines you own. One command installs it, as an ordinary user." path="/">
   <section class="hero" id="install">
-    <div class="beach" data-hb-scene data-time="deep" data-crabs="5" data-interactive data-labels data-hint data-px="3" data-sky="0.3" data-shore="0.52" data-sun="0.82" data-clouds="5" data-fade-bottom="#0A1150" data-fade-rows="30"></div>
+    <div class="beach" data-hb-scene data-time="surface" data-crabs="4" data-interactive data-labels data-hint data-px="3" data-sky="0.5" data-shore="0.6" data-sun="0.8" data-clouds="9" data-seed="7" data-cloud-clear="0,0,0.64,0.5" data-keep-out="0,0,0.64,0.82" data-fade-bottom="#0A1150" data-fade-rows="32" data-narrow={JSON.stringify(narrowBeach)}></div>
     <div class="in"><div class="copy">
-      <span class="eb">sandboxes on hosts you own</span>
-      <h1>A box for every <b>agent</b></h1>
-      <p class="lead">Hermitbox runs sandboxes for your agents on Linux machines you own: a laptop, a server, or a fleet.</p>
+      <div class="words">
+        <span class="eb">sandboxes on hosts you own</span>
+        <h1>A box for every <b>agent</b></h1>
+        <p class="lead">Hermitbox runs sandboxes for your agents on Linux machines you own: a laptop, a server, or a fleet.</p>
+      </div>
       <AgentPanel variant="hero" />
       <div class="ctas"><a class="hb-btn hb-btn--secondary hb-btn--lg" href={`${docsUrl}/`}>Read the docs</a><a class="hb-btn hb-btn--secondary hb-btn--lg" href={downloadUrl}>Desktop app</a></div>
     </div></div>
@@ -160,7 +182,7 @@ box.<span class="f">delete</span>()</code></pre>
   </section>
 
   <section class="close">
-    <div class="scene" data-hb-scene data-time="night" data-crabs="4" data-asleep data-nowander data-px="3" data-sky="0.72" data-shore="0.84" data-sun="0.16" data-fade-top="#0A1150" data-fade-bottom="#050A2E" data-fade-rows="30"></div>
+    <div class="scene" data-hb-scene data-time="surface" data-crabs="4" data-px="3" data-sky="0.7" data-shore="0.82" data-sun="0.14" data-clouds="7" data-seed="12" data-cloud-clear="0.22,0,0.78,0.72" data-fade-top="#0A1150" data-fade-bottom="#050A2E" data-fade-rows="30" data-narrow={JSON.stringify(narrowClose)}></div>
     <div class="in"><span class="eb">open source · AGPL-3.0-only</span><h2>Give your agent <b>a box</b></h2>
       <p>Paste one line, or hand the prompt to your agent and let it do the rest.</p>
       <AgentPanel variant="hero" />

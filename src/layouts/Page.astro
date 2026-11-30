@@ -10,8 +10,10 @@ interface Props {
   title: string
   description: string
   path: string
+  /** The page opens on a surface scene that starts behind the top bar. */
+  surface?: boolean
 }
-const { title, description, path } = Astro.props
+const { title, description, path, surface = false } = Astro.props
 const canonical = new URL(path, 'https://hermitbox.dev').href
 ---
 <!doctype html>
@@ -36,7 +38,7 @@ const canonical = new URL(path, 'https://hermitbox.dev').href
 </head>
 <body class="hb">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="mk">
+  <div class:list={["mk", { "mk--surface": surface }]}>
     <TopNav current={path} />
     <main id="main"><slot /></main>
     <Footer />
@@ -44,6 +46,10 @@ const canonical = new URL(path, 'https://hermitbox.dev').href
   <AgentDialogs />
   <script is:inline src="/design-system/components/bundle.js"></script>
   <script is:inline>
+    // A scene's data-narrow (JSON) holds the options it takes on a phone, as site.css's 560px rule.
+    if (matchMedia('(max-width: 560px)').matches)
+      for (const el of document.querySelectorAll('[data-hb-scene][data-narrow]'))
+        Object.assign(el.dataset, JSON.parse(el.dataset.narrow))
     // At most one crab per 240px of a scene's width (the design system's rule), then start the art.
     for (const el of document.querySelectorAll('[data-hb-scene][data-crabs]')) {
       const most = Math.max(1, Math.floor(el.clientWidth / 240))
