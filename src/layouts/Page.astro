@@ -46,16 +46,39 @@ const canonical = new URL(path, 'https://hermitbox.dev').href
   <AgentDialogs />
   <script is:inline src="/design-system/components/bundle.js"></script>
   <script is:inline>
-    // A scene's data-narrow (JSON) holds the options it takes on a phone, as site.css's 560px rule.
-    if (matchMedia('(max-width: 560px)').matches)
-      for (const el of document.querySelectorAll('[data-hb-scene][data-narrow]'))
-        Object.assign(el.dataset, JSON.parse(el.dataset.narrow))
-    // At most one crab per 240px of a scene's width (the design system's rule), then start the art.
-    for (const el of document.querySelectorAll('[data-hb-scene][data-crabs]')) {
+    // Fits every scene to its width before it starts. A scene's data-narrow (JSON) holds the options
+    // it takes on a phone (site.css's 560px rule); crossing that width, as a phone does when it
+    // turns, remounts the scenes that have one with the options for the new width. And at most one
+    // crab per 240px of a scene's width (the design system's rule).
+    const phone = matchMedia('(max-width: 560px)')
+    const scenes = Array.from(document.querySelectorAll('[data-hb-scene]'), (el) => {
+      const narrow = el.dataset.narrow ? JSON.parse(el.dataset.narrow) : {}
+      const wide = {}
+      for (const key of Object.keys(narrow)) wide[key] = el.dataset[key]
+      return { el, narrow, wide, crabs: el.dataset.crabs }
+    })
+    const fit = ({ el, narrow, wide, crabs }) => {
+      for (const [key, value] of Object.entries(phone.matches ? narrow : wide)) {
+        if (value === undefined) delete el.dataset[key]
+        else el.dataset[key] = value
+      }
+      if (crabs === undefined) return
       const most = Math.max(1, Math.floor(el.clientWidth / 240))
-      if (Number(el.dataset.crabs) > most) el.dataset.crabs = String(most)
+      el.dataset.crabs = String(Math.min(Number(crabs), most))
     }
+    for (const scene of scenes) fit(scene)
     window.Hermitbox && window.Hermitbox.mount()
+    phone.addEventListener('change', () => {
+      if (!window.Hermitbox) return
+      for (const scene of scenes) {
+        if (!scene.el._hb || !Object.keys(scene.narrow).length) continue
+        scene.el._hb.destroy()
+        scene.el.replaceChildren()
+        delete scene.el._hb
+        fit(scene)
+      }
+      window.Hermitbox.mount()
+    })
   </script>
   <script src="../scripts/copy.js"></script>
   <slot name="scripts" />
