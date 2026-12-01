@@ -147,7 +147,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
 <span class="k">const</span> box = <span class="k">await</span> hb.<span class="f">sandbox</span>()
 
 <span class="k">await</span> box.<span class="f">write</span>(<span class="s">'solve.py'</span>, <span class="s">'print(sum(range(101)))'</span>)
-<span class="k">const</span> {'{'} stdout {'}'} = <span class="k">await</span> box.<span class="f">run</span>(<span class="s">'python3 /data/solve.py'</span>)
+<span class="k">const</span> {'{'} stdout {'}'} = <span class="k">await</span> box.<span class="f">run</span>(<span class="s">'python3 ./solve.py'</span>)
 console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span class="c">// 5050</span>
 
 <span class="k">const</span> snapshot = <span class="k">await</span> box.<span class="f">snapshot</span>()
@@ -161,7 +161,7 @@ console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span c
     box = hb.<span class="f">sandbox</span>()
 
     box.<span class="f">write</span>(<span class="s">'solve.py'</span>, <span class="s">'print(sum(range(101)))'</span>)
-    result = box.<span class="f">run</span>(<span class="s">'python3 /data/solve.py'</span>)
+    result = box.<span class="f">run</span>(<span class="s">'python3 ./solve.py'</span>)
     <span class="f">print</span>(result.stdout.<span class="f">strip</span>())  <span class="c"># 5050</span>
 
     snapshot = box.<span class="f">snapshot</span>()
