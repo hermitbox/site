@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** Every built page fits a phone: at 320 and 390px wide, nothing a reader sees is cut at the
- * screen's edge (text wraps, a long command scrolls inside its own box, cards fit the gutter), and
- * every scene's crab is whole and in the open, not cut off or under a card. It
- * opens dist/ (built by `bun run build`) in Chrome through playwright-core: CHROME_PATH, or Chrome
- * where it usually is. It is not for layout at desktop widths or for how a page looks. */
+/** Every built page fits phone, tablet and desktop widths (320, 390, 768 and 1440px): nothing a
+ * reader sees is cut at the screen's edge (text wraps, a long command scrolls inside its own box,
+ * cards fit the gutter), and every scene's crab is whole and in the open, not cut off or under a
+ * card. It opens dist/ (built by `bun run build`) in Chrome through playwright-core: CHROME_PATH,
+ * or Chrome where it usually is. It is not for visual styling or how a page looks. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { type Browser, chromium, type Page } from 'playwright-core'
 
-const widths = [320, 390] as const
+const widths = [320, 390, 768, 1440] as const
 const dist = 'dist'
 const chromes = [
   '/usr/bin/google-chrome',
@@ -248,7 +248,7 @@ describe('crabsHidden', () => {
   }, 30_000)
 })
 
-describe('every page fits a phone', () => {
+describe('every page fits', () => {
   for (const width of widths)
     test(`at ${width}px`, async () => {
       const cut: string[] = []
