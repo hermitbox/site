@@ -137,38 +137,38 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
         <div class="steps">
           <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code>. It asks nothing.</p></div></div>
           <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
-          <div class="step"><div class="n">03</div><div><h3>Run and delete it</h3><p>Run commands, keep files, open ports. Delete it when you're done.</p></div></div>
+          <div class="step"><div class="n">03</div><div><h3>Run, snapshot, delete</h3><p>Write files, run code, fork a snapshot, and delete the box when you’re done.</p></div></div>
         </div></div>
       <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
-        <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">hello.ts</span></div>
+        <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">sandbox.ts</span></div>
 <pre data-pane="ts"><code><span class="k">import</span> {'{'} Hermitbox {'}'} <span class="k">from</span> <span class="s">'hermitbox'</span>
 
-<span class="c">// Finds this machine's Hermitbox by itself.</span>
 <span class="k">const</span> hb = <span class="k">new</span> <span class="f">Hermitbox</span>()
-
-<span class="c">// Create a sandbox on the host's default tier.</span>
 <span class="k">const</span> box = <span class="k">await</span> hb.<span class="f">sandbox</span>()
 
-<span class="c">// Run a command in it.</span>
-<span class="k">const</span> result = <span class="k">await</span> box.<span class="f">run</span>(<span class="s">'echo hello'</span>)
-console.<span class="f">log</span>(result.stdout) <span class="c">// hello</span>
+<span class="k">await</span> box.<span class="f">write</span>(<span class="s">'solve.py'</span>, <span class="s">'print(sum(range(101)))'</span>)
+<span class="k">const</span> {'{'} stdout {'}'} = <span class="k">await</span> box.<span class="f">run</span>(<span class="s">'python3 /data/solve.py'</span>)
+console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span class="c">// 5050</span>
 
-<span class="c">// Delete it when you're done.</span>
+<span class="k">const</span> snapshot = <span class="k">await</span> box.<span class="f">snapshot</span>()
+<span class="k">const</span> copy = <span class="k">await</span> snapshot.<span class="f">fork</span>()
+
+<span class="k">await</span> copy.<span class="f">delete</span>()
 <span class="k">await</span> box.<span class="f">delete</span>()</code></pre>
 <pre data-pane="py" hidden><code><span class="k">from</span> hermitbox <span class="k">import</span> Hermitbox
 
-<span class="c"># Finds this machine's Hermitbox by itself.</span>
-hb = <span class="f">Hermitbox</span>()
+<span class="k">with</span> <span class="f">Hermitbox</span>() <span class="k">as</span> hb:
+    box = hb.<span class="f">sandbox</span>()
 
-<span class="c"># Create a sandbox on the host's default tier.</span>
-box = hb.<span class="f">sandbox</span>()
+    box.<span class="f">write</span>(<span class="s">'solve.py'</span>, <span class="s">'print(sum(range(101)))'</span>)
+    result = box.<span class="f">run</span>(<span class="s">'python3 /data/solve.py'</span>)
+    <span class="f">print</span>(result.stdout.<span class="f">strip</span>())  <span class="c"># 5050</span>
 
-<span class="c"># Run a command in it.</span>
-result = box.<span class="f">run</span>(<span class="s">'echo hello'</span>)
-<span class="f">print</span>(result.stdout)  <span class="c"># hello</span>
+    snapshot = box.<span class="f">snapshot</span>()
+    copy = snapshot.<span class="f">fork</span>()
 
-<span class="c"># Delete it when you're done.</span>
-box.<span class="f">delete</span>()</code></pre>
+    copy.<span class="f">delete</span>()
+    box.<span class="f">delete</span>()</code></pre>
       </div>
     </div>
   </section>
@@ -246,7 +246,7 @@ box.<span class="f">delete</span>()</code></pre>
       tabs.forEach((tab) => tab.addEventListener('click', () => {
         tabs.forEach((other) => other.setAttribute('aria-selected', other === tab ? 'true' : 'false'))
         document.querySelectorAll('[data-pane]').forEach((pane) => { pane.hidden = pane.dataset.pane !== tab.dataset.tab })
-        file.textContent = tab.dataset.tab === 'ts' ? 'hello.ts' : 'hello.py'
+        file.textContent = tab.dataset.tab === 'ts' ? 'sandbox.ts' : 'sandbox.py'
       }))
     })()
   </script>
