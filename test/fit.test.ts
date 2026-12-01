@@ -138,6 +138,10 @@ function pagePaths(): string[] {
     .sort()
 }
 
+// How long Chrome may take to start and stop. A cold start on the Preview job's runner has taken
+// longer than Bun's 5 s default for a hook.
+const chromeMs = 60_000
+
 let browser: Browser
 let server: ReturnType<typeof Bun.serve>
 
@@ -162,12 +166,12 @@ beforeAll(async () => {
         : new Response(null, { status: 404 })
     },
   })
-})
+}, chromeMs)
 
 afterAll(async () => {
   await browser?.close()
   server?.stop(true)
-})
+}, chromeMs)
 
 /** A page at this width. Reduced motion holds every scene on its first frame, so its crabs stay
  * where the engine placed them while they are checked. */
