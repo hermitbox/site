@@ -28,6 +28,15 @@ const narrowClose = {
   sun: '1.2',
   cloudClear: '0,0,1,0.4',
 }
+// Where the lifecycle's two panels stack (site.css's 900px rule), the dusk beach gets a strip of its
+// own between them, and the crab stands on its sand in clear view.
+const narrowTide = {
+  below: 900,
+  sky: '0.36',
+  shore: '0.5',
+  sun: '0.22',
+  fadeRows: '14',
+}
 const verbs = ['start', 'stop', 'sleep', 'wake', 'rest', 'snapshot'] as const
 const features = [
   {
@@ -111,7 +120,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   </section>
 
   <section class="dusk">
-    <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" id="tide"></div>
+    <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" data-narrow={JSON.stringify(narrowTide)} id="tide"></div>
     <div class="in life">
       <div><span class="eb">the lifecycle</span><h2>Lifecycle <b>verbs</b></h2><p>Six of a box’s verbs. Click one to see the state change. Each is an SDK method.</p>
         <ul><li><code>start()</code>Start compute.</li><li><code>stop()</code>Stop compute and keep the data.</li><li><code>sleep()</code>Suspend or stop, keeping the data.</li><li><code>wake()</code>Run again with what sleep or rest kept.</li><li><code>rest()</code>Archive the data and release compute.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
@@ -205,16 +214,26 @@ box.<span class="f">delete</span>()</code></pre>
         }, 2600)
         setInterval(() => { const n = live().length; count.textContent = n + (n === 1 ? ' box' : ' boxes') }, 400)
       }
-      const tide = scene('tide')
-      if (tide) {
+      const tideEl = document.getElementById('tide')
+      // The box's crab stands on the sand, facing left; again whenever Page remounts the beach.
+      const place = () => {
+        const tide = tideEl && tideEl._hb
+        if (!tide) return
         const crab = tide.crabs[0]
         crab.x = Math.round(tide.w * 0.74); crab.y = tide.shoreY + 28; crab.dir = -1; tide.draw()
+        // A remounted crab takes the state the demo shows.
+        const verb = { sleeping: 'sleep', stopped: 'stop', resting: 'rest' }[document.getElementById('st').dataset.state]
+        if (verb) tide[verb](crab)
+      }
+      place()
+      if (tideEl) {
+        tideEl.addEventListener('hb:mounted', place)
         // A snapshot restarts a running box and leaves any other state as it was.
         const states = { start: 'running', stop: 'stopped', sleep: 'sleeping', wake: 'running', rest: 'resting' }
         const st = document.getElementById('st'), word = document.getElementById('stw'), say = document.getElementById('say')
         document.querySelectorAll('[data-v]').forEach((button) => button.addEventListener('click', () => {
-          const verb = button.dataset.v
-          tide[verb](crab)
+          const verb = button.dataset.v, tide = tideEl._hb
+          if (tide) tide[verb](tide.crabs[0])
           document.querySelectorAll('[data-v]').forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'))
           const running = st.dataset.state === 'running'
           const state = verb === 'snapshot' ? (running ? 'starting' : st.dataset.state) : states[verb]

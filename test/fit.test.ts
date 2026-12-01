@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Every built page fits a phone: at 320 and 390px wide, nothing a reader sees is cut at the
- * screen's edge. Text wraps, a long command scrolls inside its own box, cards fit the gutter. It
+ * screen's edge (text wraps, a long command scrolls inside its own box, cards fit the gutter), and
+ * every scene's crab is whole and in the open, not cut off or under a card. It
  * opens dist/ (built by `bun run build`) in Chrome through playwright-core: CHROME_PATH, or Chrome
  * where it usually is. It is not for layout at desktop widths or for how a page looks. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -51,6 +52,75 @@ export function cutAtEdge(): string[] {
   return cut
 }
 
+/** The scene crabs a reader can't see whole, as "scene's class crab n: cut" or "covered by tag.class".
+ * Runs in the page and scrolls it. A crab's place comes from the scene engine (`el._hb`: its art
+ * pixel size and each crab's feet, the sprite 36 art pixels wide and 26 tall above them). Cut: the
+ * sprite runs past its scene or the screen. Covered: at any of 20 points across it, the first thing
+ * on top that paints (a background, an image or control, or text of its own) is not the scene's. */
+export function crabsHidden(): string[] {
+  type Crab = { x: number; y: number }
+  type Engine = { o: { px: number }; crabs: Crab[] }
+  const width = document.documentElement.clientWidth
+  const paints = (el: Element) => {
+    const style = getComputedStyle(el)
+    return (
+      style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      style.backgroundImage !== 'none' ||
+      /^(img|svg|canvas|video|input|button|select|textarea)$/i.test(
+        el.tagName,
+      ) ||
+      Array.from(el.childNodes).some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      )
+    )
+  }
+  // What hides this crab of this scene, or null when it is whole and in the open.
+  const hides = (el: HTMLElement, canvas: Element, px: number, crab: Crab) => {
+    const sprite = () => {
+      const c = canvas.getBoundingClientRect()
+      return {
+        left: c.left + (crab.x - 18) * px,
+        right: c.left + (crab.x + 18) * px,
+        top: c.top + (crab.y - 26) * px,
+        bottom: c.top + crab.y * px,
+      }
+    }
+    const first = sprite()
+    window.scrollBy(0, (first.top + first.bottom) / 2 - innerHeight / 2)
+    const s = sprite()
+    const scene = el.getBoundingClientRect()
+    if (
+      s.left < Math.max(0, scene.left) - 0.5 ||
+      s.right > Math.min(width, scene.right) + 0.5 ||
+      s.top < scene.top - 0.5 ||
+      s.bottom > scene.bottom + 0.5
+    )
+      return 'cut'
+    for (let i = 1; i < 6; i++)
+      for (let j = 1; j < 5; j++) {
+        const x = s.left + ((s.right - s.left) * i) / 6
+        const y = s.top + ((s.bottom - s.top) * j) / 5
+        const over = document
+          .elementsFromPoint(x, y)
+          .find((hit) => el.contains(hit) || paints(hit))
+        if (over && !el.contains(over))
+          return `covered by ${[over.tagName.toLowerCase(), ...over.classList].join('.')}`
+      }
+    return null
+  }
+  const hidden: string[] = []
+  for (const el of document.querySelectorAll<HTMLElement>('[data-hb-scene]')) {
+    const engine = (el as HTMLElement & { _hb?: Engine })._hb
+    const canvas = el.querySelector('canvas')
+    if (!engine || !canvas) continue
+    for (const [n, crab] of engine.crabs.entries()) {
+      const why = hides(el, canvas, engine.o.px, crab)
+      if (why) hidden.push(`${el.id || el.className} crab ${n}: ${why}`)
+    }
+  }
+  return hidden
+}
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -67,6 +137,10 @@ function pagePaths(): string[] {
     )
     .sort()
 }
+
+// How long Chrome may take to start and stop. A cold start on the Preview job's runner has taken
+// longer than Bun's 5 s default for a hook.
+const chromeMs = 60_000
 
 let browser: Browser
 let server: ReturnType<typeof Bun.serve>
@@ -92,15 +166,20 @@ beforeAll(async () => {
         : new Response(null, { status: 404 })
     },
   })
-})
+}, chromeMs)
 
 afterAll(async () => {
   await browser?.close()
   server?.stop(true)
-})
+}, chromeMs)
 
+/** A page at this width. Reduced motion holds every scene on its first frame, so its crabs stay
+ * where the engine placed them while they are checked. */
 async function open(width: number): Promise<Page> {
-  return browser.newPage({ viewport: { width, height: 800 } })
+  return browser.newPage({
+    viewport: { width, height: 800 },
+    reducedMotion: 'reduce',
+  })
 }
 
 describe('cutAtEdge', () => {
@@ -128,6 +207,47 @@ describe('cutAtEdge', () => {
   }, 30_000)
 })
 
+describe('crabsHidden', () => {
+  const beach = (inside: string) =>
+    `<div id="tide" data-hb-scene style="position:relative;width:300px;height:150px"><canvas width="100" height="50" style="width:300px;height:150px"></canvas></div>${inside}`
+  const place = (page: Page, crabs: { x: number; y: number }[]) =>
+    page.$eval(
+      '#tide',
+      (el, crabs) => Object.assign(el, { _hb: { o: { px: 3 }, crabs } }),
+      crabs,
+    )
+
+  test('finds a crab under a card and one past the edge', async () => {
+    const page = await open(390)
+    await page.setContent(
+      beach(
+        '<div class="card" style="position:absolute;top:8px;left:8px;width:150px;height:150px;background:#0a1150"></div>',
+      ),
+    )
+    await place(page, [
+      { x: 30, y: 40 },
+      { x: 95, y: 40 },
+    ])
+    expect(await page.evaluate(crabsHidden)).toEqual([
+      'tide crab 0: covered by div.card',
+      'tide crab 1: cut',
+    ])
+    await page.close()
+  }, 30_000)
+
+  test('lets a crab in the open through, under a see-through box', async () => {
+    const page = await open(390)
+    await page.setContent(
+      beach(
+        '<div style="position:absolute;top:8px;left:8px;width:300px;height:150px"></div>',
+      ),
+    )
+    await place(page, [{ x: 50, y: 40 }])
+    expect(await page.evaluate(crabsHidden)).toEqual([])
+    await page.close()
+  }, 30_000)
+})
+
 describe('every page fits a phone', () => {
   for (const width of widths)
     test(`at ${width}px`, async () => {
@@ -139,6 +259,8 @@ describe('every page fits a phone', () => {
         })
         await page.evaluate(() => document.fonts.ready)
         for (const line of await page.evaluate(cutAtEdge))
+          cut.push(`${path} ${line}`)
+        for (const line of await page.evaluate(crabsHidden))
           cut.push(`${path} ${line}`)
         await page.close()
       }

@@ -125,6 +125,9 @@ body {
   inset: 0;
   z-index: 0;
 }
+.mk .hero .in {
+  pointer-events: none;
+}
 .hero .copy {
   position: relative;
   z-index: 2;
@@ -883,7 +886,29 @@ dialog.agent-dialog .hb-dialog__body {
     border-left: 0;
     border-top: 1px solid var(--border);
   }
-  .life,
+  /* The lifecycle's panels stack, with the dusk beach in a strip of its own between them. */
+  .dusk {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 120px 0 72px;
+  }
+  .dusk .scene {
+    position: relative;
+    inset: auto;
+    order: 2;
+    height: 360px;
+  }
+  .mk .dusk .life {
+    display: contents;
+  }
+  .dusk .life > * {
+    order: 1;
+    margin: 0 40px;
+  }
+  .dusk .life > .demo {
+    order: 3;
+  }
   .codegrid,
   .paperrow,
   .sec-h {
@@ -912,6 +937,9 @@ dialog.agent-dialog .hb-dialog__body {
 @media (max-width: 560px) {
   .mk .in {
     padding: 0 16px;
+  }
+  .dusk .life > * {
+    margin: 0 16px;
   }
   .topbar .in {
     gap: 12px;
