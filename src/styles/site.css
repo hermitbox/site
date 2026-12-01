@@ -213,7 +213,7 @@ body {
 }
 .sec-h {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 48px;
   align-items: end;
   margin-bottom: 44px;
@@ -238,7 +238,7 @@ body {
 /* three tiles */
 .three {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--border);
   background: var(--bg);
 }
@@ -324,7 +324,7 @@ body {
 }
 .life {
   display: grid;
-  grid-template-columns: 5fr 6fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 56px;
   align-items: start;
 }
@@ -355,7 +355,7 @@ body {
 }
 .life li {
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
@@ -433,7 +433,7 @@ body {
 /* the sdk */
 .codegrid {
   display: grid;
-  grid-template-columns: 5fr 7fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 56px;
   align-items: start;
 }
@@ -451,7 +451,7 @@ body {
 }
 .step {
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 48px minmax(0, 1fr);
   gap: 12px;
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
@@ -536,7 +536,7 @@ body {
 /* features */
 .feats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   background: var(--bg);
@@ -546,7 +546,7 @@ body {
   border-bottom: 1px solid var(--border);
   padding: 22px 22px 24px;
   display: grid;
-  grid-template-columns: 102px 1fr;
+  grid-template-columns: 102px minmax(0, 1fr);
   gap: 18px;
   align-items: center;
 }
@@ -571,7 +571,7 @@ body {
 /* paper and desktop */
 .paperrow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
   align-items: center;
 }
@@ -642,7 +642,10 @@ body {
 }
 .foot .g {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+      0,
+      1fr
+    );
   gap: 32px;
 }
 .foot pre {
@@ -739,7 +742,7 @@ body {
 /* downloads */
 .platforms {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--border);
   background: var(--bg);
 }
@@ -873,7 +876,7 @@ dialog.agent-dialog .hb-dialog__body {
   .three,
   .feats,
   .platforms {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .three > div + div,
   .platform + .platform {
@@ -884,7 +887,7 @@ dialog.agent-dialog .hb-dialog__body {
   .codegrid,
   .paperrow,
   .sec-h {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero h1 {
     font-size: 56px;
@@ -900,7 +903,7 @@ dialog.agent-dialog .hb-dialog__body {
     line-height: 52px;
   }
   .foot .g {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .perch {
     display: none;
@@ -950,10 +953,10 @@ dialog.agent-dialog .hb-dialog__body {
     padding: 72px 0;
   }
   .feat {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .life li {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
   .agent-list section {
