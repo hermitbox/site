@@ -5,12 +5,14 @@
 import {
   agentMarkdown,
   agents,
+  cliInstall,
   docsPages,
   docsUrl,
   downloadUrl,
   installLine,
   prompt,
   repoUrl,
+  sdkInstalls,
 } from './agents'
 
 const site = 'https://hermitbox.dev'
@@ -23,6 +25,8 @@ export function llmsIndex() {
 > ${summary}
 
 Install: \`${installLine}\` (Linux x86_64 or aarch64, as an ordinary user, no root, no Docker; it asks nothing). Then connect an MCP client to \`hermitbox mcp\`, which reads the credentials the installer saved.
+
+SDKs: \`${sdkInstalls.typescript}\`, \`${sdkInstalls.python}\`, \`${sdkInstalls.rust}\`. The CLI alone, on another Linux machine that uses a Hermitbox installed elsewhere: \`${cliInstall}\`.
 
 ## Site
 
@@ -58,6 +62,24 @@ ${installLine}
 \`\`\`
 
 Run it as your own user on Linux (x86_64 or aarch64). No root, no Docker. It asks nothing, installs and starts Hermitbox, and prints its API URL and, on the first install, its key. The CLI lands in \`~/.local/bin/hermitbox\` (as root: \`/usr/local/bin/hermitbox\`).
+
+## SDKs and the CLI
+
+The SDKs install from npm, PyPI and crates.io:
+
+\`\`\`sh
+${sdkInstalls.typescript}
+${sdkInstalls.python}
+${sdkInstalls.rust}
+\`\`\`
+
+Python needs 3.12 or later and Rust 1.99 or later. Each SDK finds the installation on the same machine by itself; on another machine, set \`HERMITBOX_API_URL\` and \`HERMITBOX_API_KEY\` in the process's private environment. Docs: [TypeScript](${docsPages.typescript}), [Python](${docsPages.python}).
+
+On another Linux machine (x86_64 or aarch64) that uses a Hermitbox installed elsewhere, the CLI alone installs from npm, beside the one-command installer:
+
+\`\`\`sh
+${cliInstall}
+\`\`\`
 
 ## The prompt for your agent
 
