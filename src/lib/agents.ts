@@ -19,6 +19,16 @@ export const repoUrl = 'https://github.com/hermitbox/hermitbox'
  * keeps no copy of it. */
 export const downloadUrl = 'https://dl.hbx.sh'
 
+/** The SDKs' install lines, from npm, PyPI and crates.io, as the docs give them. */
+export const sdkInstalls = {
+  typescript: 'npm install hermitbox',
+  python: 'pip install hermitbox',
+  rust: 'cargo add hermitbox tokio --features tokio/macros,tokio/rt-multi-thread',
+} as const
+/** The CLI alone from npm, for Linux (x64 or arm64) machines that use a Hermitbox installed
+ * elsewhere. The one-command installer stays the way to install Hermitbox itself. */
+export const cliInstall = 'npm install -g @hermitbox/cli'
+
 /** The ordinary-user preset installs the CLI here; a root install puts it in /usr/local/bin. */
 export const userBinary = '~/.local/bin/hermitbox'
 export const rootBinary = '/usr/local/bin/hermitbox'

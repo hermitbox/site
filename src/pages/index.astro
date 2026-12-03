@@ -5,7 +5,13 @@
  * newest release (worker/release.ts). */
 import AgentPanel from '../components/AgentPanel.astro'
 import Page from '../layouts/Page.astro'
-import { docsUrl, downloadUrl, installLine, repoUrl } from '../lib/agents'
+import {
+  docsUrl,
+  downloadUrl,
+  installLine,
+  repoUrl,
+  sdkInstalls,
+} from '../lib/agents'
 import { art } from '../lib/art'
 
 // On a phone the copy fills the sky, so the beach runs on below it: a strip of water and sand with
@@ -136,7 +142,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
       <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
         <div class="steps">
           <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code>. It asks nothing.</p></div></div>
-          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript, Python, the CLI or MCP.</p></div></div>
+          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript (<code>{sdkInstalls.typescript}</code>), Python (<code>{sdkInstalls.python}</code>), the CLI or MCP.</p></div></div>
           <div class="step"><div class="n">03</div><div><h3>Run, snapshot, delete</h3><p>Write files, run code, fork a snapshot, and delete the box when you’re done.</p></div></div>
         </div></div>
       <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
