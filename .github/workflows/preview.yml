@@ -1,12 +1,12 @@
 name: Preview
 
-# Each pull request from this repository runs bun run check (Biome, tests, typecheck, the build and
-# its checks) and gets a preview version of hermitbox-site at
-# pr-<n>-site.priv.hbx.sh and <commit>-site.priv.hbx.sh, linked in one comment on it. Uploading a
-# version never changes production. Fork pull requests get none: they have no secrets.
+# Each pull request from this repository runs quick checks and gets a preview version of
+# hermitbox-site at pr-<n>-site.priv.hbx.sh and <commit>-site.priv.hbx.sh, linked in one comment
+# on it. Closing or merging cancels in-flight runs. Fork pull requests get no preview because they
+# have no secrets.
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, closed]
 
 permissions:
   contents: read
@@ -19,7 +19,9 @@ concurrency:
 jobs:
   preview:
     name: Preview
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
