@@ -2,7 +2,8 @@
 /** Every built page fits phone, tablet and desktop widths (320, 390, 768 and 1440px): nothing a
  * reader sees is cut at the screen's edge (text wraps, a long command scrolls inside its own box,
  * cards fit the gutter), and every scene's crab is whole and in the open, not cut off or under a
- * card. It opens dist/ (built by `bun run build`) in Chrome through playwright-core: CHROME_PATH,
+ * card. Nothing wraps badly: no heading ends on one word, no command or call splits over lines,
+ * no button breaks. It opens dist/ (built by `bun run build`) in Chrome through playwright-core: CHROME_PATH,
  * or Chrome where it usually is. It is not for visual styling or how a page looks. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, statSync } from 'node:fs'
@@ -119,6 +120,63 @@ export function crabsHidden(): string[] {
     }
   }
   return hidden
+}
+
+/** The bad wraps a reader sees, as "lone word: tag "text"", "code split: "code"" or "breaks:
+ * tag "text"". Runs in the page. A heading of two lines or more whose last line is one word; an
+ * inline command or call (code outside pre, but code.long, which may wrap at its spaces on the
+ * narrowest phones) on more than one line or past its box's edge; a button, a chip or a link styled as a button on more
+ * than one line. */
+export function badWraps(): string[] {
+  const visible = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && !el.closest('[aria-hidden="true"]')
+  }
+  const text = (el: Element) =>
+    (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)
+  // Each word's line, by the top of its first box; lines closer than 4px are one.
+  const lines = (el: Element) => {
+    const tops: number[] = []
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+        const range = document.createRange()
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        const box = range.getClientRects()[0]
+        if (box) tops.push(Math.round(box.top))
+      }
+    const starts: number[] = []
+    for (const top of [...tops].sort((a, b) => a - b))
+      if (!starts.length || top - (starts.at(-1) ?? 0) > 4) starts.push(top)
+    const last = starts.at(-1) ?? 0
+    return {
+      count: starts.length,
+      onLast: tops.filter((top) => Math.abs(top - last) <= 4).length,
+    }
+  }
+  const bad: string[] = []
+  for (const el of document.querySelectorAll('h1, h2, h3, h4')) {
+    if (!visible(el)) continue
+    const { count, onLast } = lines(el)
+    if (count > 1 && onLast === 1)
+      bad.push(`lone word: ${el.tagName.toLowerCase()} "${text(el)}"`)
+  }
+  for (const el of document.querySelectorAll('code:not(.long)')) {
+    if (el.closest('pre') || !visible(el)) continue
+    const tops = new Set(
+      Array.from(el.getClientRects(), (box) => Math.round(box.top)),
+    )
+    if (tops.size > 1) bad.push(`code split: "${text(el)}"`)
+    const box = el.parentElement?.getBoundingClientRect()
+    if (box && el.getBoundingClientRect().right > box.right + 0.5)
+      bad.push(`code runs out: "${text(el)}"`)
+  }
+  for (const el of document.querySelectorAll('button, .hb-btn, .chip')) {
+    if (visible(el) && lines(el).count > 1)
+      bad.push(`breaks: ${el.tagName.toLowerCase()} "${text(el)}"`)
+  }
+  return bad
 }
 
 function walk(dir: string): string[] {
@@ -248,6 +306,36 @@ describe('crabsHidden', () => {
   }, 30_000)
 })
 
+describe('badWraps', () => {
+  test('finds a lone last word, a split call, a call past its box and a broken button', async () => {
+    const page = await open(390)
+    await page.setContent(
+      `<h2>Everything a computer <br>does</h2>
+       <p style="width:120px">Run <code>hb.sandbox({ template: 'desktop' })</code></p>
+       <p style="width:120px;white-space:nowrap">Run <code>box.expose(port)</code></p>
+       <button type="button" style="width:60px">Get the desktop app</button>`,
+    )
+    expect(await page.evaluate(badWraps)).toEqual([
+      'lone word: h2 "Everything a computer does"',
+      'code split: "hb.sandbox({ template: \'desktop\' })"',
+      'code runs out: "box.expose(port)"',
+      'breaks: button "Get the desktop app"',
+    ])
+    await page.close()
+  }, 30_000)
+
+  test('lets an even heading, a whole command and a long install line through', async () => {
+    const page = await open(390)
+    await page.setContent(
+      `<h2 style="width:220px;font:32px/1 sans-serif">Everything a computer&nbsp;does</h2>
+       <p>Run <code>hermitbox doctor</code>.</p>
+       <p style="width:100px">Run <code class="long">curl -fsSL https://hbx.sh | sh</code></p>`,
+    )
+    expect(await page.evaluate(badWraps)).toEqual([])
+    await page.close()
+  }, 30_000)
+})
+
 describe('every page fits', () => {
   for (const width of widths)
     test(`at ${width}px`, async () => {
@@ -261,6 +349,8 @@ describe('every page fits', () => {
         for (const line of await page.evaluate(cutAtEdge))
           cut.push(`${path} ${line}`)
         for (const line of await page.evaluate(crabsHidden))
+          cut.push(`${path} ${line}`)
+        for (const line of await page.evaluate(badWraps))
           cut.push(`${path} ${line}`)
         await page.close()
       }
