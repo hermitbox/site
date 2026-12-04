@@ -17,7 +17,7 @@ import {
 
 const site = 'https://hermitbox.dev'
 const summary =
-  'Hermitbox runs sandboxes on Linux machines you own, installed with one command as an ordinary user. Each sandbox runs commands and keeps files; it can sleep when idle, wakes on the next command, connection or API call, and can be snapshotted and forked. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
+  'Hermitbox gives AI agents and developers sandboxes on Linux machines they own: isolated computers that run commands, keep files, publish ports, and run browsers and desktops. A sandbox sleeps when idle, wakes on the next command, connection or API call, and can be snapshotted and forked. Isolation runs from a confined process to a Firecracker VM with its own kernel. One command installs it as an ordinary user. Open source under AGPL-3.0-only; SDKs and integrations are Apache-2.0.'
 
 export function llmsIndex() {
   return `# Hermitbox
