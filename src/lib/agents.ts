@@ -13,6 +13,7 @@ export const docsPages = {
   mcp: `${docsUrl}/reference/mcp/`,
   typescript: `${docsUrl}/sdk/typescript/`,
   python: `${docsUrl}/sdk/python/`,
+  quickstart: `${docsUrl}/get-started/quickstart/`,
 } as const
 export const repoUrl = 'https://github.com/hermitbox/hermitbox'
 /** Hermitbox Desktop's one download page: its version, its files and their SHA-512s. The site
