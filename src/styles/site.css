@@ -28,6 +28,24 @@ body {
 .mk li code {
   font-family: var(--font-mono);
 }
+/* Wraps: a heading's lines even out, a paragraph never ends on one word, and a command or call
+ * stays on one line (test/fit.test.ts holds all three). */
+.mk :is(h1, h2, h3, h4, .lead, .sec-h p) {
+  text-wrap: balance;
+}
+.mk :is(p, li) {
+  text-wrap: pretty;
+}
+.mk :not(pre) > code {
+  white-space: nowrap;
+}
+/* Below a 360px phone a long command (the install line, a job card's call) wraps at its spaces
+ * only. */
+@media (max-width: 359px) {
+  .mk code.long {
+    white-space: normal;
+  }
+}
 .skip {
   position: absolute;
   left: -9999px;
@@ -537,12 +555,18 @@ body {
 }
 
 /* features */
+/* Two to a row, one below 960px: a card's text column then holds its longest call on one line. */
 .feats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   background: var(--bg);
+}
+@media (max-width: 960px) {
+  .feats {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .feat {
   border-right: 1px solid var(--border);

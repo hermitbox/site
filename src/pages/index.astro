@@ -108,7 +108,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="beach" data-hb-scene data-time="surface" data-crabs="4" data-interactive data-labels data-hint data-px="3" data-sky="0.58" data-shore="0.68" data-sun="0.8" data-clouds="9" data-seed="13" data-cloud-clear="0,0,0.64,0.5" data-keep-out="0,0,0.64,0.79" data-fade-bottom="#0A1150" data-fade-rows="32" data-narrow={JSON.stringify(narrowBeach)}></div>
     <div class="in"><div class="copy">
       <div class="words">
-        <span class="eb">open source · runs on your machines</span>
+        <span class="eb">{'open source · runs\u00a0on\u00a0your\u00a0machines'}</span>
         <h1>Sandboxes for your agents, on <b>your</b> machines</h1>
         <p class="lead">Give every agent its own computer to run code, open a browser and keep files in. Hermitbox runs them on your laptop, your server or a fleet, installed with one command.</p>
       </div>
@@ -120,8 +120,8 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="sec">
     <div class="hb-tex hb-tex--dots" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">what runs in a box</span><h2>Everything a <b>computer</b> does</h2></div><p>The box your agent works in is a box you can step into: open its shell, its preview URL or its desktop.</p></div>
-      <div class="feats">{features.map((feature) => <div class="feat"><Fragment set:html={feature.art} /><div><h3>{feature.title}</h3><p>{feature.text}</p><code>{feature.code}</code></div></div>)}</div>
+      <div class="sec-h"><div><span class="eb">what runs in a box</span><h2>Everything a <b>computer</b>{'\u00a0does'}</h2></div><p>The box your agent works in is a box you can step into: open its shell, its preview URL or its desktop.</p></div>
+      <div class="feats">{features.map((feature) => <div class="feat"><Fragment set:html={feature.art} /><div><h3>{feature.title}</h3><p>{feature.text}</p><code class="long">{feature.code}</code></div></div>)}</div>
       <p class="feats-more">Plus streaming output, files, Git, SSH, bucket mounts, signed webhooks and idle policy, all from the SDK.</p>
     </div>
   </section>
@@ -151,7 +151,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="in codegrid">
       <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
         <div class="steps">
-          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code>{installLine}</code> as your own user. It asks no questions and needs no root.</p></div></div>
+          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code class="long">{installLine}</code> as your own user. It asks no questions and needs no root.</p></div></div>
           <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript (<code>{sdkInstalls.typescript}</code>), Python (<code>{sdkInstalls.python}</code>) or Rust, the CLI, the HTTP API, or your agent over MCP.</p></div></div>
           <div class="step"><div class="n">03</div><div><h3>Run, fork, throw away</h3><p>Write files, run code, fork a snapshot and delete the box when you’re done.</p></div></div>
         </div></div>
@@ -193,7 +193,7 @@ console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span c
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in paperrow">
-      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>Every box in one window</h2><p>For Linux, macOS and Windows. Watch every sandbox live, start new ones, open a shell or a preview, and connect your agent.</p><p>Download it from <a href={downloadUrl}>dl.hbx.sh</a>, with each file’s SHA-512. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
+      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>{'Every box in one\u00a0window'}</h2><p>For Linux, macOS and Windows. Watch every sandbox live, start new ones, open a shell or a preview, and connect your agent.</p><p>Download it from <a href={downloadUrl}>dl.hbx.sh</a>, with each file’s SHA-512. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
       <div class="prose"><h2>Your laptop today, a fleet tomorrow</h2><p>Start on the machine in front of you: one command, as your own user. Give it Docker or Podman and it adds containers; give it KVM and it adds virtual machines. Add more machines and they join as one fleet. <code>hermitbox doctor</code> shows what’s on and what would turn the rest on.</p><p>Open source. The server is AGPL-3.0-only; the SDKs and integrations your code links are Apache-2.0. <a href={repoUrl}>Code on GitHub</a><span data-hb-release hidden>, newest release <a data-hb-release-link href={`${repoUrl}/releases/latest`}>on GitHub</a></span>.</p></div>
     </div>
   </section>
