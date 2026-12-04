@@ -32,13 +32,21 @@ const decode = (html: string) =>
     (entity) => entities[entity] ?? '',
   )
 
+/** Markup removed until none is left, so tags that a removal joins together go too. */
+function stripTags(html: string, gap: string) {
+  let text = html
+  for (;;) {
+    const next = text
+      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
+      .replace(/<[^>]+>/g, gap)
+    if (next === text) return text
+    text = next
+  }
+}
+
 /** What a reader sees of a page: its text, without scripts, styles or markup. */
 export function pageText(html: string) {
-  return decode(
-    html
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
+  return decode(stripTags(html, ' '))
 }
 
 const promises =
@@ -69,12 +77,7 @@ export function pageCommands(html: string) {
   }
   // Code is highlighted token by token, so a call is read with the markup inside it removed
   // outright; a code element still starts a new word.
-  const code = decode(
-    html
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
-      .replace(/<(code|pre)\b/g, ' <$1')
-      .replace(/<[^>]+>/g, ''),
-  )
+  const code = decode(stripTags(html.replace(/<(code|pre)\b/g, ' <$1'), ''))
   for (const match of code.matchAll(
     /\b(?:box|hb|snapshot)\.[A-Za-z]+(?:\.[A-Za-z]+)*\(/g,
   ))
