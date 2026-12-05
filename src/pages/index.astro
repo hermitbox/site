@@ -15,21 +15,31 @@ import {
 } from '../lib/agents'
 import { art } from '../lib/art'
 
-// On a phone the copy fills the sky, so the beach runs on below it: a strip of water and sand with
-// the crab in it, between the words and the install panel (site.css sizes both). The sky reaches
-// well below the words so they stay on its dark part, and the sun, which would sit on the
-// headline, stays off the screen. Up to site.css's 900px rule the headline still runs the full
-// width, so a tablet takes the same sky: the sand starts below the buttons there.
-const narrowBeach = {
-  below: 900,
-  sky: '0.78',
-  shore: '0.84',
-  sun: '1.2',
-  clouds: '4',
-  cloudClear: '0,0.14,1,0.55',
-  keepOut: '',
-  fadeRows: '16',
-}
+// Up to site.css's 900px rule the headline runs the full width, so a tablet's sky reaches well below
+// the words to keep them on its dark part, the sand starts below the buttons, and the sun, which
+// would sit on the headline, stays off the screen. On a phone the beach is a strip of its own
+// straight under the words (site.css places it), so the crab is on the first screen: a short sky
+// with its white horizon, the water, and sand for the crab.
+const narrowBeach = [
+  {
+    below: 900,
+    sky: '0.78',
+    shore: '0.84',
+    sun: '1.2',
+    clouds: '4',
+    cloudClear: '0,0.14,1,0.55',
+    keepOut: '',
+    fadeRows: '16',
+  },
+  {
+    below: 560,
+    sky: '0.27',
+    shore: '0.42',
+    clouds: '3',
+    cloudClear: '',
+    fadeRows: '12',
+  },
+]
 // The close on a phone: the panel fills the width, so the sand and its crab go below it.
 const narrowClose = {
   sky: '0.7',

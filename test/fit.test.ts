@@ -8,7 +8,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { type Browser, chromium, type Page } from 'playwright-core'
+import { type Browser, chromium, devices, type Page } from 'playwright-core'
 
 const widths = [320, 390, 768, 1440] as const
 const dist = 'dist'
@@ -356,4 +356,37 @@ describe('every page fits', () => {
       }
       expect(cut).toEqual([])
     }, 120_000)
+})
+
+// The front page on a phone: the crab is whole on the first screen, as a phone's browser shows it
+// (playwright's iPhone 14, whose viewport leaves out the browser's bars), and the lead sits above the
+// beach, on the plain sky.
+describe('the phone hero', () => {
+  const { height } = devices['iPhone 14'].viewport
+  for (const width of [360, 390])
+    test(`at ${width}px shows the crab on the first screen`, async () => {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        reducedMotion: 'reduce',
+      })
+      await page.goto(`http://127.0.0.1:${server.port}/`, { waitUntil: 'load' })
+      await page.evaluate(() => document.fonts.ready)
+      const hero = await page.evaluate(() => {
+        type Engine = { o: { px: number }; crabs: { y: number }[] }
+        const beach = document.querySelector('.hero .beach') as HTMLElement & {
+          _hb: Engine
+        }
+        const top = beach.getBoundingClientRect().top
+        const lead = document.querySelector('.hero .lead') as HTMLElement
+        return {
+          lead: lead.getBoundingClientRect().bottom,
+          beach: top,
+          feet: beach._hb.crabs.map((crab) => top + crab.y * beach._hb.o.px),
+        }
+      })
+      await page.close()
+      expect(hero.lead).toBeLessThanOrEqual(hero.beach)
+      expect(hero.feet.length).toBeGreaterThan(0)
+      for (const feet of hero.feet) expect(feet).toBeLessThanOrEqual(height)
+    }, 60_000)
 })
