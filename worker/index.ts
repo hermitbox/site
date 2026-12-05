@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** hermitbox.dev's Worker: serves the built site, fills the front page's newest release from
- * GitHub, sends www.hermitbox.dev to hermitbox.dev, and keeps every other address (the workers.dev
+/** hermitbox.dev's Worker: serves the built site and MCP discovery (`discovery.ts`), fills the
+ * front page's newest release from GitHub, sends www.hermitbox.dev to hermitbox.dev, and keeps every other address (the workers.dev
  * preview) out of search engines. Downloads are dl.hbx.sh's; the site has no download page. */
+import { discovery } from './discovery'
 import { fillRelease, readRelease } from './release'
 
 export const productionHost = 'hermitbox.dev'
@@ -25,7 +26,9 @@ export default {
       url.hostname = productionHost
       return Response.redirect(url.toString(), 301)
     }
-    let answer = await env.ASSETS.fetch(request)
+    let answer =
+      (await discovery(url, () => readRelease())) ??
+      (await env.ASSETS.fetch(request))
     const filled = url.pathname === '/'
     if (filled && answer.ok) answer = fillRelease(answer, await readRelease())
     const headers = new Headers(answer.headers)

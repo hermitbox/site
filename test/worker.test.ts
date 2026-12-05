@@ -36,3 +36,46 @@ test('only hermitbox.dev is open to search engines', async () => {
     ).headers.get('X-Robots-Tag'),
   ).toBe('noindex, nofollow')
 })
+
+test('the AI Catalog points to a Server Card that says the server is local, over stdio', async () => {
+  const catalog = await get('https://hermitbox.dev/.well-known/ai-catalog.json')
+  expect(catalog.headers.get('Content-Type')).toBe(
+    'application/ai-catalog+json',
+  )
+  expect(catalog.headers.get('Access-Control-Allow-Origin')).toBe('*')
+  const [entry] = (
+    (await catalog.json()) as { entries: Record<string, string>[] }
+  ).entries
+  expect(entry).toEqual({
+    identifier: 'urn:air:hermitbox.dev:mcp:hermitbox',
+    type: 'application/mcp-server-card+json',
+    url: 'https://hermitbox.dev/.well-known/mcp/server-card.json',
+  })
+  const card = await get(entry?.url ?? '')
+  expect(card.headers.get('Content-Type')).toBe(
+    'application/mcp-server-card+json',
+  )
+  const body = (await card.json()) as ReturnType<
+    typeof import('../worker/discovery').serverCard
+  > & { remotes?: unknown }
+  expect(body.name).toBe('dev.hermitbox/hermitbox')
+  // GitHub answers 503 here, so the card follows the newest release by name.
+  expect(body.version).toBe('latest')
+  expect(body.remotes).toBeUndefined()
+  expect(body.description.length).toBeLessThanOrEqual(100)
+  expect(body._meta['dev.hermitbox/local']).toMatchObject({
+    transport: 'stdio',
+    command: 'hermitbox',
+    args: ['mcp'],
+  })
+})
+
+test('the Server Card carries the newest release as its version', async () => {
+  const { serverCard } = await import('../worker/discovery')
+  expect(
+    serverCard({
+      tag: 'v0.3.2',
+      url: 'https://github.com/hermitbox/hermitbox/releases/tag/v0.3.2',
+    }).version,
+  ).toBe('0.3.2')
+})
