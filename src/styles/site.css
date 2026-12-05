@@ -101,6 +101,10 @@ body {
   content: "> ";
   color: var(--coral);
 }
+/* Installing needs a computer, so a phone's top bar offers the docs in its place. */
+.topbar .only-sm {
+  display: none;
+}
 .topbar .end {
   margin-left: auto;
   display: flex;
@@ -981,12 +985,15 @@ dialog.agent-dialog .hb-dialog__body {
   .topbar__links {
     display: none;
   }
+  .topbar .only-sm {
+    display: inline-flex;
+  }
   .hero {
     min-height: 0;
   }
   .hero .beach {
     bottom: auto;
-    height: 720px;
+    height: 880px;
   }
   .hero .words {
     min-height: 300px;
@@ -995,7 +1002,7 @@ dialog.agent-dialog .hb-dialog__body {
     margin-bottom: 0;
   }
   .hero .hb-agent {
-    margin-top: 277px;
+    margin-top: 440px;
   }
   .hero h1 {
     font-size: 44px;
