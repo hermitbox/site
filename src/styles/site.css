@@ -138,6 +138,8 @@ body {
   color: #ffffff;
 }
 .hero {
+  /* The top of the surface scene's sky (the design system's bundle.js, TIMES.surface.sky[0]). */
+  --surface-sky: #1c2890;
   position: relative;
   min-height: 1100px;
   margin-top: calc(-1 * var(--topnav-height) - 1px);
@@ -988,21 +990,35 @@ dialog.agent-dialog .hb-dialog__body {
   .topbar .only-sm {
     display: inline-flex;
   }
+  /* The beach is a strip straight under the words, so the crab is on the first screen; above it the
+   * words sit on the colour at the top of the scene's sky. */
   .hero {
+    --copy-gap: 28px;
+    --beach-top: 435px;
+    --beach-height: 240px;
     min-height: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--surface-sky) var(--beach-top),
+      transparent var(--beach-top)
+    );
   }
   .hero .beach {
+    top: var(--beach-top);
     bottom: auto;
-    height: 880px;
+    height: var(--beach-height);
+  }
+  .hero .copy {
+    padding-top: calc(var(--topnav-height) + var(--copy-gap));
   }
   .hero .words {
-    min-height: 300px;
+    min-height: calc(var(--beach-top) - var(--topnav-height) - var(--copy-gap));
   }
   .hero .lead {
     margin-bottom: 0;
   }
   .hero .hb-agent {
-    margin-top: 440px;
+    margin-top: var(--beach-height);
   }
   .hero h1 {
     font-size: 44px;
@@ -1038,4 +1054,10 @@ dialog.agent-dialog .hb-dialog__body > *,
 }
 .agent-steps .hb-agent__cmd code {
   overflow-x: auto;
+}
+@media (max-width: 359px) {
+  /* The eyebrow and the lead take a line more each, so the beach starts lower. */
+  .hero {
+    --beach-top: 489px;
+  }
 }

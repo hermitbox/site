@@ -48,17 +48,24 @@ const canonical = new URL(path, 'https://hermitbox.dev').href
   <script is:inline>
     // Fits every scene to its width before it starts. A scene's data-narrow (JSON) holds the options
     // it takes on a narrow screen: below 560px (site.css's phone rule), or below its own "below" in
-    // px. Crossing that width, as a phone does when it turns, remounts the scene with the options for
-    // the new width and sends it hb:mounted. And at most one crab per 240px of a scene's width (the design system's rule).
+    // px. It may be a list of such steps, widest first; each step that matches the width applies over
+    // the ones before it. Crossing a step's width, as a phone does when it turns, remounts the scene
+    // with the options for the new width and sends it hb:mounted. And at most one crab per 240px of a
+    // scene's width (the design system's rule).
     const scenes = Array.from(document.querySelectorAll('[data-hb-scene]'), (el) => {
-      const { below = 560, ...narrow } = el.dataset.narrow ? JSON.parse(el.dataset.narrow) : {}
+      const given = el.dataset.narrow ? JSON.parse(el.dataset.narrow) : []
+      const steps = (Array.isArray(given) ? given : [given]).map(({ below = 560, ...options }) => ({
+        options,
+        query: matchMedia(`(max-width: ${below}px)`),
+      }))
       const wide = {}
-      for (const key of Object.keys(narrow)) wide[key] = el.dataset[key]
-      const narrowed = matchMedia(`(max-width: ${below}px)`)
-      return { el, narrow, wide, narrowed, crabs: el.dataset.crabs }
+      for (const { options } of steps) for (const key of Object.keys(options)) wide[key] = el.dataset[key]
+      return { el, steps, wide, crabs: el.dataset.crabs }
     })
-    const fit = ({ el, narrow, wide, narrowed, crabs }) => {
-      for (const [key, value] of Object.entries(narrowed.matches ? narrow : wide)) {
+    const fit = ({ el, steps, wide, crabs }) => {
+      const chosen = { ...wide }
+      for (const { options, query } of steps) if (query.matches) Object.assign(chosen, options)
+      for (const [key, value] of Object.entries(chosen)) {
         if (value === undefined) delete el.dataset[key]
         else el.dataset[key] = value
       }
@@ -68,9 +75,8 @@ const canonical = new URL(path, 'https://hermitbox.dev').href
     }
     for (const scene of scenes) fit(scene)
     window.Hermitbox && window.Hermitbox.mount()
-    for (const scene of scenes) {
-      if (!Object.keys(scene.narrow).length) continue
-      scene.narrowed.addEventListener('change', () => {
+    for (const scene of scenes) for (const { query } of scene.steps) {
+      query.addEventListener('change', () => {
         if (!window.Hermitbox || !scene.el._hb) return
         scene.el._hb.destroy()
         scene.el.replaceChildren()
