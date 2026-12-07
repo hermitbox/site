@@ -78,7 +78,7 @@ const features = [
   {
     art: art['feat-webhooks'],
     title: 'Browser and desktop',
-    text: 'A browser your agent drives over CDP, or a full desktop you can watch.',
+    text: 'A browser your agent drives, or a full desktop you can watch.',
     // docs/guides/browser-and-desktop.md
     code: "hb.sandbox({ template: 'desktop' })",
   },
@@ -115,10 +115,9 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
 ---
 <Page surface title="Hermitbox: sandboxes for your agents, on your machines" description="Give every AI agent its own sandbox to run code, browse and keep files, on Linux machines you own. One command installs it, without root. Open source." path="/">
   <section class="hero" id="install">
-    <div class="beach" data-hb-scene data-time="surface" data-crabs="4" data-interactive data-labels data-hint data-px="3" data-sky="0.58" data-shore="0.68" data-sun="0.8" data-clouds="9" data-seed="13" data-cloud-clear="0,0,0.64,0.5" data-keep-out="0,0,0.64,0.79" data-fade-bottom="#0A1150" data-fade-rows="32" data-narrow={JSON.stringify(narrowBeach)}></div>
+    <div class="beach" data-hb-scene data-time="surface" data-crabs="4" data-interactive data-hint data-px="3" data-sky="0.58" data-shore="0.68" data-sun="0.8" data-clouds="9" data-seed="13" data-cloud-clear="0,0,0.64,0.5" data-keep-out="0,0,0.64,0.79" data-fade-bottom="#0A1150" data-fade-rows="32" data-narrow={JSON.stringify(narrowBeach)}></div>
     <div class="in"><div class="copy">
       <div class="words">
-        <span class="eb">{'open source · runs\u00a0on\u00a0your\u00a0machines'}</span>
         <h1>Sandboxes for your agents, on <b>your</b> machines</h1>
         <p class="lead">Give every agent its own computer to run code, open a browser and keep files in. Hermitbox runs them on your laptop, your server or a fleet, installed with one command.</p>
       </div>
@@ -130,7 +129,7 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="sec">
     <div class="hb-tex hb-tex--dots" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">what runs in a box</span><h2>Everything a <b>computer</b>{'\u00a0does'}</h2></div><p>The box your agent works in is a box you can step into: open its shell, its preview URL or its desktop.</p></div>
+      <div class="sec-h"><div><h2>What runs in a <b>box</b></h2></div><p>The box your agent works in is a box you can step into: open its shell, its preview URL or its desktop.</p></div>
       <div class="feats">{features.map((feature) => <div class="feat"><Fragment set:html={feature.art} /><div><h3>{feature.title}</h3><p>{feature.text}</p><code class="long">{feature.code}</code></div></div>)}</div>
       <p class="feats-more">Plus streaming output, files, Git, SSH, bucket mounts, signed webhooks and idle policy, all from the SDK.</p>
     </div>
@@ -140,16 +139,16 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in">
-      <div class="sec-h"><div><span class="eb">one crab = one sandbox</span><h2>Made for agents that <b>come and go</b></h2></div><p>Agents work in bursts. Hermitbox isolates each one, sleeps it between bursts and copies it when you want to try again.</p></div>
+      <div class="sec-h"><div><h2>Made for agents that <b>come and go</b></h2></div><p>Agents work in bursts. Hermitbox isolates each one, sleeps it between bursts and copies it when you want to try again.</p></div>
       <div class="three">
-        <div><div class="panel-bar"><span><b>isolation</b> · five tiers</span><span>vm</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="2" data-px="3" data-sky="0" data-shore="0.24" data-clouds="0"></div>
+        <div><div class="mini" data-hb-scene data-time="deep" data-crabs="2" data-px="3" data-sky="0" data-shore="0.24" data-clouds="0"></div>
           <div class="cmd"><span class="p">$ </span>hermitbox run --isolation vm --image alpine:3.22 -- uname -r</div>
-          <div class="txt"><h3>Choose the isolation</h3><p>A confined process when you want speed, a Firecracker VM with its own kernel when you want a wall. Same call either way. If the host can’t give what you asked for, Hermitbox refuses and says what’s missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
-        <div><div class="panel-bar"><span><b>idle</b></span><span>sleeping</span></div><div class="mini" data-hb-scene data-time="night" data-crabs="2" data-asleep data-nowander data-px="3" data-sky="0.36" data-shore="0.52" data-clouds="1"></div>
+          <div class="txt"><h3>Choose the isolation</h3><p>A confined process when you want speed, a virtual machine with its own kernel when you want a wall. Same call either way. If the host can’t give what you asked for, Hermitbox refuses and says what’s missing.</p><div class="chips"><span class="chip">process</span><span class="chip">wasm</span><span class="chip">container</span><span class="chip">gvisor</span><span class="chip">vm</span></div></div></div>
+        <div><div class="mini" data-hb-scene data-time="night" data-crabs="2" data-asleep data-nowander data-px="3" data-sky="0.36" data-shore="0.52" data-clouds="1"></div>
           <div class="cmd">await box.sleep()</div>
           {/* 220 ms: docs/reference/tiers.md, Memory sleep and wake: wake with memory p50 220.05 ms, one vCPU, 256 MiB, n=30, hosted runner with KVM (claims bank F-22). */}
           <div class="txt"><h3>Sleeps when idle, wakes on demand</h3><p>A quiet box sleeps and keeps its files. The next command, connection or API call wakes it. A VM can keep its memory too: the same process carries on, back in 220 ms.</p></div></div>
-        <div><div class="panel-bar"><span><b>snapshots</b></span><span id="forkcount">1 box</span></div><div class="mini" data-hb-scene data-time="deep" data-crabs="1" data-px="3" data-sky="0.34" data-shore="0.52" data-clouds="2" data-max="5" id="forker"></div>
+        <div><div class="mini" data-hb-scene data-time="deep" data-crabs="1" data-px="3" data-sky="0.34" data-shore="0.52" data-clouds="2" data-max="5" id="forker"></div>
           <div class="cmd">await snapshot.fork()</div>
           <div class="txt"><h3>Snapshot, fork, try again</h3><p>Save a box at a good point, then fork independent copies from it: one per attempt, per test run or per branch.</p></div></div>
       </div>
@@ -159,11 +158,11 @@ const ascii = Array.from({ length: 16 }, (_, row) =>
   <section class="sec">
     <div class="hb-tex hb-tex--grid" aria-hidden="true"></div><div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in codegrid">
-      <div><span class="eb">the sdk</span><h2>Your first <b>box</b></h2>
+      <div><h2>Your first <b>box</b></h2>
         <div class="steps">
-          <div class="step"><div class="n">01</div><div><h3>Install</h3><p>Run <code class="long">{installLine}</code> as your own user. It asks no questions and needs no root.</p></div></div>
-          <div class="step"><div class="n">02</div><div><h3>Ask for a box</h3><p>From TypeScript (<code>{sdkInstalls.typescript}</code>), Python (<code>{sdkInstalls.python}</code>) or Rust, the CLI, the HTTP API, or your agent over MCP.</p></div></div>
-          <div class="step"><div class="n">03</div><div><h3>Run, fork, throw away</h3><p>Write files, run code, fork a snapshot and delete the box when you’re done.</p></div></div>
+          <div class="step"><div><h3>Install</h3><p>Run <code class="long">{installLine}</code> as your own user. It asks no questions and needs no root.</p></div></div>
+          <div class="step"><div><h3>Ask for a box</h3><p>From TypeScript (<code>{sdkInstalls.typescript}</code>), Python (<code>{sdkInstalls.python}</code>) or Rust, the CLI, the HTTP API, or your agent over MCP.</p></div></div>
+          <div class="step"><div><h3>Run, fork, delete</h3><p>Write files, run code, fork a snapshot and delete the box when you’re done.</p></div></div>
         </div></div>
       <div class="codewin"><div class="perch" data-hb-anim="look" data-px="3"></div>
         <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-tab="py">Python</button><span id="tabfile">sandbox.ts</span></div>
@@ -203,25 +202,25 @@ console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span c
     <div class="tex-band hb-tex--ascii" aria-hidden="true"><pre>{ascii}</pre></div>
     <div class="hb-seam hb-seam--top"></div><div class="hb-seam hb-seam--bottom"></div>
     <div class="in paperrow">
-      <div class="hb-paper"><span class="hb-eyebrow">Hermitbox Desktop</span><h2>{'Every box in one\u00a0window'}</h2><p>For Linux, macOS and Windows. Watch every sandbox live, start new ones, open a shell or a preview, and connect your agent.</p><p>Download it from <a href={downloadUrl}>dl.hbx.sh</a>, with each file’s SHA-512. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
+      <div class="hb-paper"><h2>{'Hermitbox\u00a0Desktop'}</h2><p>Every sandbox in one window, on Linux, macOS and Windows. Start new ones, open a shell or a preview, and connect your agent.</p><p>Download it from <a href={downloadUrl}>dl.hbx.sh</a>, with each file’s SHA-512. On a server, follow <a href={`${docsUrl}/`}>the docs</a>.</p></div>
       <div class="prose"><h2>Your laptop today, a fleet tomorrow</h2><p>Start on the machine in front of you: one command, as your own user. Give it Docker or Podman and it adds containers; give it KVM and it adds virtual machines. Add more machines and they join as one fleet. <code>hermitbox doctor</code> shows what’s on and what would turn the rest on.</p><p>Open source. The server is AGPL-3.0-only; the SDKs and integrations your code links are Apache-2.0. <a href={repoUrl}>Code on GitHub</a><span data-hb-release hidden>, newest release <a data-hb-release-link href={`${repoUrl}/releases/latest`}>on GitHub</a></span>.</p></div>
     </div>
   </section>
 
   <section class="dusk">
-    <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-labels data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" data-narrow={JSON.stringify(narrowTide)} id="tide"></div>
+    <div class="scene" data-hb-scene data-time="dusk" data-crabs="1" data-nowander data-px="4" data-sky="0.56" data-shore="0.68" data-sun="0.3" data-fade-top="#0A1150" data-fade-bottom="#0A1150" data-fade-rows="24" data-narrow={JSON.stringify(narrowTide)} id="tide"></div>
     <div class="in life">
-      <div><span class="eb">the lifecycle</span><h2>Six verbs, <b>one box</b></h2><p>Every state change is one SDK call. Click a verb to watch it.</p>
-        <ul><li><code>start()</code>Start it.</li><li><code>stop()</code>Stop it, keep its files.</li><li><code>sleep()</code>Pause it while it’s idle, keep its files.</li><li><code>wake()</code>Pick up where it left off.</li><li><code>rest()</code>Archive it and free the machine.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
-      <div class="demo"><div class="panel-bar"><span><b>box</b> · an illustration</span><span class="hb-status" data-state="running" id="st"><i class="hb-pip"></i><span id="stw">running</span></span></div>
+      <div><h2>Six verbs, <b>one box</b></h2><p>Every state change is one SDK call.</p>
+        <ul><li><code>start()</code>Start a stopped box.</li><li><code>stop()</code>Stop it, keep its files.</li><li><code>sleep()</code>Pause it while it’s idle, keep its files.</li><li><code>wake()</code>Pick up where it left off.</li><li><code>rest()</code>Archive it and free the machine.</li><li><code>snapshot()</code>Save a point to fork from.</li></ul></div>
+      <div class="demo"><div class="panel-bar"><span>an illustration</span><span class="hb-status" data-state="running" id="st"><i class="hb-pip"></i><span id="stw">running</span></span></div>
         <div class="ctl" role="group" aria-label="Lifecycle">{verbs.map((verb) => <button type="button" data-v={verb} aria-pressed="false"><Fragment set:html={art[`verb-${verb}`]} />{verb}</button>)}</div>
-        <div class="say"><span id="say"><span class="k">await</span> box.<span class="f">wake</span>()</span><span class="m">illustration</span></div></div>
+        <div class="say"><span id="say"><span class="k">await</span> box.<span class="f">wake</span>()</span></div></div>
     </div>
   </section>
 
   <section class="close">
     <div class="scene" data-hb-scene data-time="surface" data-crabs="4" data-px="3" data-sky="0.7" data-shore="0.82" data-sun="0.14" data-clouds="7" data-seed="12" data-cloud-clear="0.22,0,0.78,0.72" data-fade-top="#0A1150" data-fade-bottom="#050A2E" data-fade-rows="30" data-narrow={JSON.stringify(narrowClose)}></div>
-    <div class="in"><span class="eb">open source</span><h2>Give your agent <b>a computer</b></h2>
+    <div class="in"><h2>Give your agent <b>a computer</b></h2>
       <p>Paste one line yourself, or hand the prompt to your agent and it installs and connects itself.</p>
       <AgentPanel variant="hero" />
     </div>
@@ -230,7 +229,7 @@ console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span c
   <script slot="scripts" is:inline>
     (() => {
       const scene = (id) => document.getElementById(id) && document.getElementById(id)._hb
-      const forker = scene('forker'), count = document.getElementById('forkcount')
+      const forker = scene('forker')
       if (forker) {
         const live = () => forker.crabs.filter((c) => ['wash', 'leave'].indexOf(c.mode) < 0)
         setInterval(() => {
@@ -241,7 +240,6 @@ console.<span class="f">log</span>(stdout.<span class="f">trim</span>()) <span c
           forker.snapshot(c)
           setTimeout(() => forker.fork(c, 20 + Math.random() * (forker.w - 40), forker.shoreY + 28 + Math.random() * Math.max(1, forker.h - forker.shoreY - 30)), 700)
         }, 2600)
-        setInterval(() => { const n = live().length; count.textContent = n + (n === 1 ? ' box' : ' boxes') }, 400)
       }
       const tideEl = document.getElementById('tide')
       // The box's crab stands on the sand, facing left; again whenever Page remounts the beach.

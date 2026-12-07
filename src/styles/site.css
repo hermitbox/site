@@ -59,14 +59,6 @@ body {
   padding: 8px 12px;
   outline: 2px solid var(--focus);
 }
-.eb {
-  font: 13px / 16px var(--font-mono);
-  color: var(--ink-muted);
-}
-.eb::before {
-  content: "▚ ";
-  color: var(--coral-bright);
-}
 
 /* top bar */
 .topbar {
@@ -161,9 +153,6 @@ body {
 }
 .hero .copy * {
   pointer-events: auto;
-}
-.hero .eb {
-  color: #dde4ff;
 }
 .hero h1 {
   font: 400 84px / 80px var(--font-display);
@@ -449,9 +438,6 @@ body {
 .demo .say .f {
   color: var(--code-fn);
 }
-.demo .say .m {
-  color: var(--term-muted);
-}
 .demo .hb-status {
   font: 12px / 16px var(--font-mono);
   color: var(--coral-ink);
@@ -477,15 +463,8 @@ body {
   border-top: 1px solid var(--border);
 }
 .step {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 12px;
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
-}
-.step .n {
-  font: 13px / 24px var(--font-mono);
-  color: var(--term-prompt);
 }
 .step h3 {
   font: 650 16px / 24px var(--font-sans);
@@ -647,9 +626,6 @@ body {
 }
 .close .in * {
   pointer-events: auto;
-}
-.close .eb {
-  color: #dde4ff;
 }
 .close h2 {
   font: 400 72px / 70px var(--font-display);
