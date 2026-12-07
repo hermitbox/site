@@ -6,7 +6,7 @@ import AgentSteps from './AgentSteps.astro'
 ---
 {agents.map((agent) => (
   <dialog class="hb-dialog agent-dialog" id={`agent-${agent.id}`} aria-labelledby={`agent-${agent.id}-title`}>
-    <div class="hb-dialog__bar"><span>add to {agent.name.toLowerCase()}</span><span>hermitbox mcp</span></div>
+    <div class="hb-dialog__bar"><span>add to {agent.name.toLowerCase()}</span></div>
     <div class="hb-dialog__body">
       <h2 class="hb-dialog__title" id={`agent-${agent.id}-title`}>Add Hermitbox to {agent.name}</h2>
       <AgentSteps agent={agent} />
