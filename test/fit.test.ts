@@ -122,8 +122,9 @@ export function crabsHidden(): string[] {
   return hidden
 }
 
-/** The bad wraps a reader sees, as "lone word: tag "text"", "code split: "code"" or "breaks:
- * tag "text"". Runs in the page. A heading of two lines or more whose last line is one word; an
+/** The bad wraps a reader sees, as "lone word: tag "text"", "runs out: tag "text"", "code split:
+ * "code"" or "breaks: tag "text"". Runs in the page. A heading of two lines or more whose last line
+ * is one word; a heading whose text runs past its own box (one that doesn't wrap); an
  * inline command or call (code outside pre, but code.long, which may wrap at its spaces on the
  * narrowest phones) on more than one line or past its box's edge; a button, a chip or a link styled as a button on more
  * than one line. */
@@ -161,6 +162,8 @@ export function badWraps(): string[] {
     const { count, onLast } = lines(el)
     if (count > 1 && onLast === 1)
       bad.push(`lone word: ${el.tagName.toLowerCase()} "${text(el)}"`)
+    if (el.scrollWidth > el.clientWidth + 1)
+      bad.push(`runs out: ${el.tagName.toLowerCase()} "${text(el)}"`)
   }
   for (const el of document.querySelectorAll('code:not(.long)')) {
     if (el.closest('pre') || !visible(el)) continue
@@ -307,16 +310,18 @@ describe('crabsHidden', () => {
 })
 
 describe('badWraps', () => {
-  test('finds a lone last word, a split call, a call past its box and a broken button', async () => {
+  test('finds a lone last word, a heading past its box, a split call, a call past its box and a broken button', async () => {
     const page = await open(390)
     await page.setContent(
       `<h2>Everything a computer <br>does</h2>
+       <h3 style="width:120px;overflow:hidden">Hermitbox\u00a0Desktop</h3>
        <p style="width:120px">Run <code>hb.sandbox({ template: 'desktop' })</code></p>
        <p style="width:120px;white-space:nowrap">Run <code>box.expose(port)</code></p>
        <button type="button" style="width:60px">Get the desktop app</button>`,
     )
     expect(await page.evaluate(badWraps)).toEqual([
       'lone word: h2 "Everything a computer does"',
+      'runs out: h3 "Hermitbox Desktop"',
       'code split: "hb.sandbox({ template: \'desktop\' })"',
       'code runs out: "box.expose(port)"',
       'breaks: button "Get the desktop app"',
