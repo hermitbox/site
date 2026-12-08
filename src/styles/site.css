@@ -593,8 +593,13 @@ body {
   gap: 48px;
   align-items: center;
 }
+/* The desktop card's title stays on one line (its space doesn't break), so it shrinks with the
+ * card instead of running past its edge on a phone or a narrow column. */
+.paperrow .hb-paper {
+  container-type: inline-size;
+}
 .paperrow .hb-paper h2 {
-  font: 400 40px / 44px var(--font-heading);
+  font: 400 min(40px, 11cqi) / 1.1 var(--font-heading);
   margin: 12px 0 14px;
   color: #0a1150;
 }
